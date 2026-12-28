@@ -37,13 +37,12 @@ Görüntülerdeki kişi, plaka ve tutarlar örnek veridir.
 - **Araç teslim güvenliği:** müşterinin tanımladığı teslim yetkilileri çıkışta personele gösterilir; girişte 6 haneli teslim kodu verilir ve çıkışta sorulur; giriş-çıkış için fiş.
 - **İşletme başvurusu:** işletmeler kendileri kaydolur; platform yöneticisi inceleyip onaylar.
 - **Geri bildirim:** işletme, personel ve müşteriden platform yöneticisine destek kayıtları.
-- **Yedekleme:** `park:backup` ve `park:restore` komutları.
+- **Yedekleme:** her gece otomatik yedek (son 14 yedek), `park:backup` ve `park:restore` komutları.
 - **Web paneli:** Blade + Tailwind + Alpine.js, açık/koyu tema.
 
 ## Henüz yok / bilinen eksikler
 
 - Mobil uygulama yalnızca müşteriler içindir; personel web panelini kullanır.
-- Ayrı bir **API dokümanı dosyası** yok; rota listesi için `php artisan route:list --path=api/v1`, her rotanın yetki kararı için `tests/Feature/Roles/RoleMatrixTest.php` (yeni rota eklenirse bu matris testi düşer).
 - Gerçek ödeme, POS veya banka entegrasyonu yoktur; "kart" yalnızca kartla tahsilatın kaydıdır. İadeler de yalnızca kayıttır.
 - Push bildirimi yoktur. E-postalar varsayılan olarak gönderilmez, `storage/logs/laravel.log` dosyasına yazılır (`MAIL_MAILER=log`).
 - Bazı API hata mesajları sunucuda ASCII yazılmıştır; web paneli hata `code` alanına göre Türkçe metin gösterir.
@@ -88,16 +87,22 @@ php artisan park:demo-accounts
 php artisan park:demo-applications   # platform yöneticisinin inceleyeceği örnek başvurular
 ```
 
-Docker ile tek komutla çalıştırmak için: [docs/DOCKER.md](docs/DOCKER.md). Veritabanı şeması: [docs/DATABASE.md](docs/DATABASE.md).
+Docker ile tek komutla çalıştırmak için: [docs/DOCKER.md](docs/DOCKER.md). Veritabanı şeması: [docs/DATABASE.md](docs/DATABASE.md). API: [docs/API.md](docs/API.md).
 
 ## Çalıştırma
 
 ```bash
 php artisan serve          # http://localhost:8000
-php artisan schedule:work  # rezervasyon hatırlatmaları, gelmeme (no-show) ve abonelik bildirimleri
+php artisan schedule:work  # rezervasyon hatırlatmaları, gelmeme (no-show), bildirimler, gece yedeği ve temizlik
 ```
 
 Canlıda `schedule:work` yerine sunucu cron'u kullanın: `* * * * * cd /yol/park-yonetim && php artisan schedule:run >> /dev/null 2>&1`
+
+### Canlıya alırken
+
+`.env` içinde: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://...`, `SESSION_SECURE_COOKIE=true`. Uygulama Nginx veya Cloudflare gibi bir vekil sunucunun arkasındaysa `TRUSTED_PROXIES` alanına onun adresini yazın; yoksa HTTPS algılanmaz ve giriş denemesi sınırı herkes için ortak işler.
+
+### Yerelde
 
 Tarayıcıdan **`http://localhost:8000`** adresini kullanın (oturum çerezleri `localhost` ve `127.0.0.1` için tanımlıdır). Arayüzü canlı yenilemek için `npm run dev`.
 
