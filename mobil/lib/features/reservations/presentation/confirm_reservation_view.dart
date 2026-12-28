@@ -13,7 +13,6 @@ import '../../../core/ui/widgets/ticket.dart';
 import '../../../core/utils/formatters.dart';
 import '../data/models/reservation.dart';
 import '../data/reservation_repository.dart';
-import 'reservation_detail_view.dart';
 import 'reservations_view_model.dart';
 
 /// Geçici olarak ayrılan yerin onay ekranı. Süre dolmadan onaylanmazsa yer bırakılır;
@@ -89,10 +88,7 @@ class _ConfirmReservationViewState extends State<ConfirmReservationView> {
 
       HapticFeedback.heavyImpact();
 
-      final navigator = Navigator.of(context);
-
-      navigator.pop(true);
-      openReservation(navigator.context, confirmed.id, widget.reservations, fresh: true);
+      Navigator.of(context).pop(confirmed);
     } on ApiException catch (e) {
       if (mounted) {
         setState(() {
@@ -121,7 +117,7 @@ class _ConfirmReservationViewState extends State<ConfirmReservationView> {
     }
 
     if (mounted) {
-      Navigator.of(context).pop(false);
+      Navigator.of(context).pop();
     }
   }
 
@@ -132,7 +128,7 @@ class _ConfirmReservationViewState extends State<ConfirmReservationView> {
     final seconds = _expired ? 0 : _left.inSeconds;
     final clock = '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
 
-    return PopScope<bool>(
+    return PopScope<Reservation>(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) {

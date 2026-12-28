@@ -73,6 +73,7 @@ class _ExtendSheetState extends State<_ExtendSheet> {
                   children: [
                     for (final option in _options)
                       ChoiceChip(
+                        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
                         label: Text('+${Formatters.duration(option)}'),
                         selected: _minutes == option,
                         onSelected: busy ? null : (_) => setState(() => _minutes = option),

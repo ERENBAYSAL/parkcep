@@ -156,6 +156,7 @@ class _GarageBay extends StatelessWidget {
                 PopupMenuButton<String>(
                   tooltip: 'Seçenekler',
                   iconColor: Colors.white,
+                  color: const Color(0xFF3A424C),
                   onSelected: (value) => value == 'edit' ? onEdit() : onDelete(),
                   itemBuilder: (_) => const [
                     PopupMenuItem(value: 'edit', child: Text('Düzenle')),

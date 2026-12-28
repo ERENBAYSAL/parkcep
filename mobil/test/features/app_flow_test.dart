@@ -39,6 +39,12 @@ void main() {
     expect(find.text('Girişte bu kodu gösterin'), findsOneWidget);
     expect(server.sent('GET /lots/1/availability'), hasLength(2), reason: 'dolan yer planda boş kalmamalı');
     expect(server.sent('POST /reservations/17/cancel'), isEmpty);
+
+    // Bilet ekranından dönünce plan yeniden sorulur: orada iptal edilen yer dolu kalmaz.
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+
+    expect(server.sent('GET /lots/1/availability'), hasLength(3));
   });
 
   testWidgets('kampanya otoparkta ve tahmini ücrette görünür', (tester) async {

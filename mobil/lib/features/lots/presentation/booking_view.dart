@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -9,7 +11,9 @@ import '../../../core/ui/widgets/common_widgets.dart';
 import '../../../core/ui/widgets/plate_badge.dart';
 import '../../../core/ui/widgets/pressable.dart';
 import '../../../core/utils/formatters.dart';
+import '../../reservations/data/models/reservation.dart';
 import '../../reservations/presentation/confirm_reservation_view.dart';
+import '../../reservations/presentation/reservation_detail_view.dart';
 import '../../reservations/presentation/reservations_view_model.dart';
 import '../../vehicles/data/models/vehicle.dart';
 import '../../vehicles/presentation/vehicle_form_sheet.dart';
@@ -108,15 +112,26 @@ class _BookingViewState extends State<BookingView> {
       return;
     }
 
-    await Navigator.of(context).push<bool>(
+    final confirmed = await Navigator.of(context).push<Reservation>(
       MaterialPageRoute(
         builder: (_) => ConfirmReservationView(reservation: reservation, reservations: widget.reservations),
       ),
     );
 
+    if (!mounted) {
+      return;
+    }
+
     // Onaylandıysa yer dolmuş, vazgeçildiyse boşalmıştır; plan her durumda tazelenir.
-    if (mounted) {
-      await _viewModel.refresh();
+    unawaited(_viewModel.refresh());
+
+    if (confirmed != null) {
+      await openReservation(context, confirmed.id, widget.reservations, fresh: true);
+
+      // Bilet ekranında iptal edildiyse yer yeniden boştur.
+      if (mounted) {
+        await _viewModel.refresh();
+      }
     }
   }
 
