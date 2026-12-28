@@ -29,11 +29,14 @@ flutter pub get
 flutter run
 ```
 
-Sunucu adresi varsayılan olarak iOS simülatöründe `http://127.0.0.1:8000`, Android emülatöründe `http://10.0.2.2:8000` adresidir. Gerçek telefonda bilgisayarınızın yerel ağ adresini verin:
+Sunucu adresi varsayılan olarak iOS simülatöründe `http://127.0.0.1:8000`, Android emülatöründe `http://10.0.2.2:8000` adresidir. Gerçek telefonda (bilgisayarla aynı Wi-Fi'da) sunucuyu ağa açın ve bilgisayarınızın yerel ağ adresini verin:
 
 ```bash
+php artisan serve --host=0.0.0.0 --port=8000                              # web/ klasöründe
 flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000
 ```
+
+Kabloyla bağlı Android telefonda ağ gerekmez: `adb reverse tcp:8000 tcp:8000` komutundan sonra adres olarak `http://127.0.0.1:8000` verilir.
 
 Yayın sürümü yalnızca `https` adresiyle çalışır; adres verilmezse uygulama uyarı gösterir ve hiçbir istek göndermez:
 
