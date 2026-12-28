@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Enums\ParkingLotStatus;
 use App\Enums\ParkingSpotStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\ReservationStatus;
@@ -16,11 +15,7 @@ use App\Models\Reservation;
 use App\Models\Subscription;
 use App\Models\Tariff;
 use App\Models\User;
-use App\Services\Pricing\FeeCalculator;
-use App\Services\Pricing\TariffTerms;
 use App\Support\Money;
-use Carbon\CarbonInterface;
-use Illuminate\Database\QueryException;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -30,6 +25,9 @@ use Illuminate\Validation\ValidationException;
  * Arac giris-cikis is kurallarinin tek merkezi.
  *
  * Kilit sirasi (kilitlenme dongusunu onlemek icin her yerde ayni): park yeri -> abonelik/islem/rezervasyon -> odeme.
+ * $afterOpen / $afterClose ayni veritabani islemi icinde calisir: teslim bilgisi yazilamazsa giris veya cikis da geri alinir.
+ * Giris kosullari EntryRules, ucret SessionFees sinifindadir.
+ *
  * Ek olarak veritabani benzersiz indeksleri (active_spot_id, active_plate) son savunma hattidir.
  *
  * Ucret: giriste gecerli tarife kurallariyla birlikte islemde saklanir; tarife sonradan degisse de
@@ -48,10 +46,10 @@ class ParkingSessionService
     public function __construct(
         private QrCodeService $qr,
         private ReservationService $reservations,
-        private TariffService $tariffs,
-        private FeeCalculator $calculator,
         private SubscriptionService $subscriptions,
         private CampaignService $campaigns,
+        private EntryRules $rules,
+        private SessionFees $fees,
     ) {}
 
     /**
@@ -95,14 +93,15 @@ class ParkingSessionService
         ?string $code,
         string $plate,
         ?int $waivedReservationId = null,
+        ?callable $afterOpen = null,
     ): ParkingSession {
         // TenantScope: baska isletmenin rezervasyonu bulunamaz.
         $verify = fn (): array => $waivedReservationId !== null
             ? $this->qr->verifyReservation($lot, Reservation::find($waivedReservationId), $plate)
             : $this->qr->verify($lot, (string) $code, $plate);
 
-        $this->assertLotOpen($lot);
-        $tariff = $this->requireTariff($lot);
+        $this->rules->assertLotOpen($lot);
+        $tariff = $this->rules->requireTariff($lot);
 
         $check = $verify();
 
@@ -113,8 +112,8 @@ class ParkingSessionService
         $spotId = (int) $check['reservation']->parking_spot_id;
         $reservationId = (int) $check['reservation']->id;
 
-        return $this->guarded(fn () => DB::transaction(function () use (
-            $staff, $lot, $verify, $waivedReservationId, $plate, $tariff, $spotId, $reservationId
+        return $this->rules->guarded(fn () => DB::transaction(function () use (
+            $staff, $lot, $verify, $waivedReservationId, $plate, $tariff, $spotId, $reservationId, $afterOpen
         ) {
             // Islemin ilk ifadesi kilitli okuma: sonraki okumalar en guncel kayitlari gorur.
             $spot = ParkingSpot::withoutGlobalScopes()->whereKey($spotId)->lockForUpdate()->first();
@@ -139,13 +138,13 @@ class ParkingSessionService
                 );
             }
 
-            $this->assertSpotFree($spot, 'Rezervasyondaki park yeri su an dolu.');
-            $this->assertPlateFree($lot, $plate);
+            $this->rules->assertSpotFree($spot, 'Rezervasyondaki park yeri su an dolu.');
+            $this->rules->assertPlateFree($lot, $plate);
 
             // Plakanin gecerli aboneligi varsa rezervasyonla gelse bile abonelik kapsami uygulanir.
             $subscription = $this->subscriptions->activeFor($lot->id, $plate, true);
 
-            $session = $this->openSession($staff, $lot, $spot, $plate, $tariff, $reservation, $subscription);
+            $session = $this->openSession($staff, $lot, $spot, $plate, $tariff, $reservation, $subscription, $afterOpen);
 
             if ($waivedReservationId !== null) {
                 AuditLog::record('session.entry_without_qr', $session, [
@@ -162,15 +161,15 @@ class ParkingSessionService
      * Rezervasyonsuz giris. Plakanin su an gecerli aboneligi varsa abone girisi olarak islenir
      * (rezervasyonsuz kabul kapali olsa bile); yoksa normal rezervasyonsuz giris kurallari uygulanir.
      */
-    public function enterWalkIn(User $staff, ParkingLot $lot, ?int $spotId, string $plate): ParkingSession
+    public function enterWalkIn(User $staff, ParkingLot $lot, ?int $spotId, string $plate, ?callable $afterOpen = null): ParkingSession
     {
-        $this->assertLotOpen($lot);
-        $tariff = $this->requireTariff($lot);
+        $this->rules->assertLotOpen($lot);
+        $tariff = $this->rules->requireTariff($lot);
 
         $subscription = $this->subscriptions->activeFor($lot->id, $plate);
 
         if ($subscription !== null) {
-            return $this->enterSubscriber($staff, $lot, $subscription, $spotId, $plate, $tariff);
+            return $this->enterSubscriber($staff, $lot, $subscription, $spotId, $plate, $tariff, $afterOpen);
         }
 
         if ($spotId === null) {
@@ -183,7 +182,7 @@ class ParkingSessionService
             throw $this->fail('Bu otopark rezervasyonsuz arac kabul etmiyor.', 'walk_ins_disabled', 409);
         }
 
-        return $this->guarded(fn () => DB::transaction(function () use ($staff, $lot, $spotId, $plate, $tariff) {
+        return $this->rules->guarded(fn () => DB::transaction(function () use ($staff, $lot, $spotId, $plate, $tariff, $afterOpen) {
             $spot = ParkingSpot::withoutGlobalScopes()
                 ->where('parking_lot_id', $lot->id)
                 ->whereKey($spotId)
@@ -199,9 +198,9 @@ class ParkingSessionService
                 throw $this->fail('Secilen park yeri su an musait degil.', 'spot_unavailable', 409);
             }
 
-            $this->assertSpotFree($spot, 'Secilen park yeri su an dolu.');
+            $this->rules->assertSpotFree($spot, 'Secilen park yeri su an dolu.');
 
-            if ($this->spotReservedSoon($spot)) {
+            if ($this->rules->spotReservedSoon($spot)) {
                 throw $this->fail(
                     'Park yeri yakinda baslayacak bir rezervasyon icin ayrilmis.',
                     'spot_reserved',
@@ -209,14 +208,14 @@ class ParkingSessionService
                 );
             }
 
-            if ($this->spotAssignedToSubscriber($lot, $spot)) {
+            if ($this->rules->spotAssignedToSubscriber($lot, $spot)) {
                 throw $this->fail('Park yeri bir abonelik icin ayrilmis.', 'spot_assigned', 409);
             }
 
-            $this->assertPlateFree($lot, $plate);
-            $this->assertNoOwnReservation($lot, $plate);
+            $this->rules->assertPlateFree($lot, $plate);
+            $this->rules->assertNoOwnReservation($lot, $plate);
 
-            return $this->openSession($staff, $lot, $spot, $plate, $tariff, null, null);
+            return $this->openSession($staff, $lot, $spot, $plate, $tariff, null, null, $afterOpen);
         }));
     }
 
@@ -246,7 +245,7 @@ class ParkingSessionService
                 );
             }
 
-            $calc = $this->computeFee($fresh, now());
+            $calc = $this->fees->at($fresh, now());
 
             $fresh->forceFill([
                 'checkout_at' => now(),
@@ -264,9 +263,9 @@ class ParkingSessionService
         });
     }
 
-    public function exitVehicle(User $staff, ParkingSession $session): ParkingSession
+    public function exitVehicle(User $staff, ParkingSession $session, ?callable $afterClose = null): ParkingSession
     {
-        return DB::transaction(function () use ($staff, $session) {
+        return DB::transaction(function () use ($staff, $session, $afterClose) {
             // Kilit sirasi: park yeri -> islem -> rezervasyon.
             $spot = ParkingSpot::withoutGlobalScopes()->whereKey($session->parking_spot_id)->lockForUpdate()->first();
             $fresh = ParkingSession::withoutGlobalScopes()->lockForUpdate()->find($session->id);
@@ -281,7 +280,7 @@ class ParkingSessionService
                 $breakdown = $fresh->checkout_breakdown;
                 $billedUntil = $fresh->checkout_at;
             } else {
-                $calc = $this->computeFee($fresh, $now);
+                $calc = $this->fees->at($fresh, $now);
                 $fee = $calc['total_kurus'];
                 $breakdown = $calc;
                 $billedUntil = $now;
@@ -357,6 +356,10 @@ class ParkingSessionService
                 'subscription_id' => $fresh->subscription_id,
             ], $fresh->business_id, $staff);
 
+            if ($afterClose !== null) {
+                $afterClose($fresh);
+            }
+
             return $fresh;
         });
     }
@@ -372,6 +375,7 @@ class ParkingSessionService
         ?int $spotId,
         string $plate,
         Tariff $tariff,
+        ?callable $afterOpen,
     ): ParkingSession {
         $fixed = $found->parking_spot_id !== null;
 
@@ -393,7 +397,7 @@ class ParkingSessionService
             $targetSpotId = $spotId;
         }
 
-        return $this->guarded(fn () => DB::transaction(function () use ($staff, $lot, $found, $plate, $tariff, $fixed, $targetSpotId) {
+        return $this->rules->guarded(fn () => DB::transaction(function () use ($staff, $lot, $found, $plate, $tariff, $fixed, $targetSpotId, $afterOpen) {
             // Islemin ilk ifadesi kilitli okuma. Kilit sirasi: park yeri -> abonelik.
             $spot = ParkingSpot::withoutGlobalScopes()
                 ->where('parking_lot_id', $lot->id)
@@ -415,10 +419,10 @@ class ParkingSessionService
                 throw $this->fail('Park yeri su an musait degil.', 'spot_unavailable', 409);
             }
 
-            $this->assertSpotFree($spot, 'Park yeri su an dolu.');
+            $this->rules->assertSpotFree($spot, 'Park yeri su an dolu.');
 
             if (! $fixed) {
-                if ($this->spotReservedSoon($spot)) {
+                if ($this->rules->spotReservedSoon($spot)) {
                     throw $this->fail(
                         'Park yeri yakinda baslayacak bir rezervasyon icin ayrilmis.',
                         'spot_reserved',
@@ -426,15 +430,15 @@ class ParkingSessionService
                     );
                 }
 
-                if ($this->spotAssignedToSubscriber($lot, $spot)) {
+                if ($this->rules->spotAssignedToSubscriber($lot, $spot)) {
                     throw $this->fail('Park yeri baska bir abonelik icin ayrilmis.', 'spot_assigned', 409);
                 }
             }
 
-            $this->assertPlateFree($lot, $plate);
-            $this->assertNoOwnReservation($lot, $plate);
+            $this->rules->assertPlateFree($lot, $plate);
+            $this->rules->assertNoOwnReservation($lot, $plate);
 
-            return $this->openSession($staff, $lot, $spot, $plate, $tariff, null, $subscription);
+            return $this->openSession($staff, $lot, $spot, $plate, $tariff, null, $subscription, $afterOpen);
         }));
     }
 
@@ -446,6 +450,7 @@ class ParkingSessionService
         Tariff $tariff,
         ?Reservation $reservation,
         ?Subscription $subscription,
+        ?callable $afterOpen,
     ): ParkingSession {
         $session = new ParkingSession;
         $session->forceFill([
@@ -488,158 +493,17 @@ class ParkingSessionService
             'tariff_id' => $tariff->id,
         ], $lot->business_id, $staff);
 
+        if ($afterOpen !== null) {
+            $afterOpen($session);
+        }
+
         return $session;
-    }
-
-    /**
-     * Bir andaki ucret. Abonelikli islemde yalnizca abonelik kapsami disindaki sure ucretlenir.
-     * Donus degeri FeeCalculator ciktisidir; abonelikliyse "subscription", kampanyaliysa "campaign" ayrintisi eklenir.
-     */
-    private function computeFee(ParkingSession $session, CarbonInterface $at): array
-    {
-        $terms = TariffTerms::fromArray($session->tariff_terms);
-        $coveredUntil = $this->coveredUntil($session);
-
-        if ($coveredUntil === null) {
-            return $this->campaigns->apply(
-                $this->calculator->between($terms, $session->entry_at, $at),
-                $session->campaign_offers,
-            );
-        }
-
-        $billingStart = $coveredUntil->gt($session->entry_at) ? $coveredUntil : $session->entry_at;
-        $excess = max(0, $at->getTimestamp() - $billingStart->getTimestamp());
-        $total = max(0, $at->getTimestamp() - $session->entry_at->getTimestamp());
-
-        $calc = $this->calculator->calculate($terms, $excess);
-        $calc['subscription'] = [
-            'id' => $session->subscription_id,
-            'covered_until' => $coveredUntil->toIso8601String(),
-            'covered_seconds' => $total - $excess,
-            'excess_seconds' => $excess,
-        ];
-
-        return $calc;
-    }
-
-    /** Abonelik kapsaminin bittigi an: giristeki abonelik bitisi veya (daha erkense) iptal ani. */
-    private function coveredUntil(ParkingSession $session): ?CarbonInterface
-    {
-        if ($session->subscription_id === null || $session->subscription_covered_until === null) {
-            return null;
-        }
-
-        $until = $session->subscription_covered_until;
-
-        $subscription = Subscription::withoutGlobalScopes()->find($session->subscription_id);
-
-        if ($subscription !== null && $subscription->cancelled_at !== null && $subscription->cancelled_at->lt($until)) {
-            $until = $subscription->cancelled_at;
-        }
-
-        return $until;
-    }
-
-    private function spotReservedSoon(ParkingSpot $spot): bool
-    {
-        return $this->reservations->blocking()
-            ->where('parking_spot_id', $spot->id)
-            ->where('starts_at', '<', now()->addMinutes(self::WALK_IN_BUFFER_MINUTES))
-            ->where('ends_at', '>', now())
-            ->exists();
-    }
-
-    private function spotAssignedToSubscriber(ParkingLot $lot, ParkingSpot $spot): bool
-    {
-        return Subscription::blockingFixedSpots($lot->id, now(), now()->addMinutes(self::WALK_IN_BUFFER_MINUTES))
-            ->where('parking_spot_id', $spot->id)
-            ->exists();
-    }
-
-    private function assertLotOpen(ParkingLot $lot): void
-    {
-        if ($lot->status !== ParkingLotStatus::Active) {
-            throw $this->fail('Otopark aktif degil.', 'lot_inactive', 409);
-        }
-
-        if ($this->reservations->isLotClosed($lot->id, now(), now()->addMinute())) {
-            throw $this->fail('Otopark su an gecici olarak kapali.', 'lot_closed', 409);
-        }
-
-        app(WorkingHoursService::class)->assertOpenNow($lot);
-    }
-
-    private function requireTariff(ParkingLot $lot): Tariff
-    {
-        $tariff = $this->tariffs->effectiveAt($lot->id, now());
-
-        if ($tariff === null) {
-            throw $this->fail('Tarife tanimli olmadan giris yapilamaz.', 'tariff_missing', 409);
-        }
-
-        return $tariff;
-    }
-
-    private function assertSpotFree(ParkingSpot $spot, string $message): void
-    {
-        $occupied = $spot->status === ParkingSpotStatus::Occupied
-            || ParkingSession::withoutGlobalScopes()->where('active_spot_id', $spot->id)->exists();
-
-        if ($occupied) {
-            throw $this->fail($message, 'spot_occupied', 409);
-        }
-    }
-
-    private function assertPlateFree(ParkingLot $lot, string $plate): void
-    {
-        $inside = ParkingSession::withoutGlobalScopes()
-            ->where('business_id', $lot->business_id)
-            ->where('active_plate', $plate)
-            ->exists();
-
-        if ($inside) {
-            throw $this->fail('Bu plakali arac zaten iceride.', 'vehicle_already_inside', 409);
-        }
-    }
-
-    /** Rezervasyon saati gelmis aracin rezervasyonsuz alinmasi, rezervasyonun bos yere no-show olmasina yol acar. */
-    private function assertNoOwnReservation(ParkingLot $lot, string $plate): void
-    {
-        $exists = Reservation::withoutGlobalScopes()
-            ->where('parking_lot_id', $lot->id)
-            ->where('plate', $plate)
-            ->where('status', ReservationStatus::Confirmed->value)
-            ->where('starts_at', '<=', now()->addMinutes(QrCodeService::EARLY_ENTRY_MINUTES))
-            ->where('starts_at', '>=', now()->subMinutes($lot->grace_minutes))
-            ->exists();
-
-        if ($exists) {
-            throw $this->fail(
-                'Bu plakanin gecerli bir rezervasyonu var; QR kod ile giris yapin.',
-                'has_reservation',
-                409
-            );
-        }
     }
 
     private function assertActive(?ParkingSession $session): void
     {
         if ($session === null || $session->status !== SessionStatus::Active) {
             throw $this->fail('Bu park islemi zaten tamamlanmis.', 'session_completed', 409);
-        }
-    }
-
-    /** Es zamanli isteklerde veritabani benzersiz indeksi devreye girerse temiz bir hata doner. */
-    private function guarded(callable $callback): mixed
-    {
-        try {
-            return $callback();
-        } catch (QueryException $e) {
-            if ($e->getCode() !== '23000') {
-                throw $e;
-            }
-
-            throw $this->fail('Arac veya park yeri baska bir islemde kullaniliyor.', 'concurrent_entry', 409);
         }
     }
 

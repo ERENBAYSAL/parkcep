@@ -38,6 +38,12 @@ class AuthorizedPickupTest extends TestCase
         return $this->postJson($this->lotUrl('entries'), ['plate' => $plate, 'spot_id' => $this->spotA->id])->assertCreated()->json('data.id');
     }
 
+    /** Bir saat sonra biten abonelik: arac abone olarak girer, cikista bir saatlik ucret olusur. */
+    private function subscribe($customer, $vehicle): void
+    {
+        $this->insertSubscription($this->lot, $customer, $vehicle, now()->copy()->subHour(), now()->copy()->addHour());
+    }
+
     private function ready(int $id): void
     {
         $this->travel(2)->hours();
@@ -117,6 +123,7 @@ class AuthorizedPickupTest extends TestCase
         Sanctum::actingAs($owner);
         $this->deleteJson("/api/v1/authorized-pickups/{$revoked}")->assertOk();
 
+        $this->subscribe($owner, $vehicle);
         $session = $this->enter('34ABC123');
 
         Sanctum::actingAs($this->gate);
@@ -151,6 +158,7 @@ class AuthorizedPickupTest extends TestCase
         $foreign = $this->add($stranger, ['name' => 'Yabanci Yetkili'])->assertCreated()->json('data.id');
 
         $this->setStrict();
+        $this->subscribe($owner, $vehicle);
         $id = $this->enter('34ABC123');
         $this->ready($id);
 
@@ -188,5 +196,60 @@ class AuthorizedPickupTest extends TestCase
         $this->assertNotNull(AuditLog::where('action', 'session.handover_authorized')->first());
 
         $this->getJson($this->lotUrl("sessions/{$id}/receipt"))->assertOk()->assertJsonPath('data.handover.type', 'authorized');
+    }
+
+    public function test_adding_someone_elses_plate_never_gives_the_right_to_take_the_vehicle(): void
+    {
+        [$owner, $vehicle] = $this->customerWithVehicle('34ABC123');
+        [$thief] = $this->customerWithVehicle('06AB1234');
+
+        // Plakayi herkes kendi hesabina ekleyebilir; bu, araci teslim alma hakki vermez.
+        Sanctum::actingAs($thief);
+        $this->postJson('/api/v1/vehicles', ['plate' => '34 ABC 123'])->assertCreated();
+        $fake = $this->add($thief, ['name' => 'Yabanci Kisi'])->assertCreated()->json('data.id');
+        $real = $this->add($owner, ['name' => 'Gercek Yetkili'])->assertCreated()->json('data.id');
+
+        $this->setStrict();
+
+        // Rezervasyonsuz giriste sahibin kim oldugu bilinmez: yetkili listesi bostur, teslim kodu gerekir.
+        $walkIn = $this->enter('34ABC123');
+        $this->getJson($this->lotUrl("sessions/{$walkIn}/authorized-pickups"))->assertOk()->assertJsonCount(0, 'data');
+        $this->ready($walkIn);
+
+        foreach ([$fake, $real] as $pickup) {
+            $this->postJson($this->lotUrl("sessions/{$walkIn}/exit"), ['authorized_pickup_id' => $pickup, 'id_checked' => true])
+                ->assertStatus(422)
+                ->assertJsonPath('code', 'authorized_pickup_invalid');
+        }
+
+        $this->postJson($this->lotUrl("sessions/{$walkIn}/exit"), [
+            'exception_reason' => 'Fis kayboldu', 'pickup_name' => 'Arac Sahibi', 'id_checked' => true,
+        ])->assertOk();
+
+        // Abonelikle giriste yalnizca abonelik sahibinin yetkilisi gorunur.
+        $this->subscribe($owner, $vehicle);
+        $session = $this->enter('34ABC123');
+        $this->getJson($this->lotUrl("sessions/{$session}/authorized-pickups"))
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.name', 'Gercek Yetkili');
+    }
+
+    public function test_the_reservation_owners_pickups_are_listed(): void
+    {
+        [$owner, $vehicle] = $this->customerWithVehicle('34ABC123');
+        [$other] = $this->customerWithVehicle('06AB1234');
+        $this->add($owner, ['name' => 'Gercek Yetkili'])->assertCreated();
+        $this->add($other, ['name' => 'Yabanci Kisi'])->assertCreated();
+
+        $reservation = $this->reservation($this->lot, $this->spotA, $owner, $vehicle, now()->copy()->addMinutes(5), now()->copy()->addHours(2));
+
+        Sanctum::actingAs($this->gate);
+        $id = $this->postJson($this->lotUrl('entries'), ['plate' => '34ABC123', 'code' => $this->qrFor($reservation)])->assertCreated()->json('data.id');
+
+        $this->getJson($this->lotUrl("sessions/{$id}/authorized-pickups"))
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.name', 'Gercek Yetkili');
     }
 }

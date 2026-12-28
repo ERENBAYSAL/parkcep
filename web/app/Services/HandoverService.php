@@ -6,8 +6,9 @@ use App\Models\AuditLog;
 use App\Models\AuthorizedPickup;
 use App\Models\ParkingLot;
 use App\Models\ParkingSession;
+use App\Models\Reservation;
+use App\Models\Subscription;
 use App\Models\User;
-use App\Models\Vehicle;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -190,20 +191,27 @@ class HandoverService
         }
     }
 
-    /** Bu aracin plakasina bagli, gecerli (iptal edilmemis, suresi dolmamis) teslim yetkilileri. */
+    /**
+     * Araç sahibinin tanımladığı, geçerli (iptal edilmemiş, süresi dolmamış) teslim yetkilileri.
+     *
+     * Sahip yalnızca bu girişin rezervasyonundan veya aboneliğinden bilinir. Plakaya bakılmaz: plakayı herkes kendi
+     * hesabına ekleyebildiği için, plakadan bulunan "sahip" aracı almaya çalışan bir yabancı olabilir.
+     */
     public function authorizedPickupsFor(ParkingSession $session): Collection
     {
-        $vehicles = Vehicle::where('plate', $session->plate)->get(['id', 'user_id']);
+        $link = $session->reservation_id !== null
+            ? Reservation::withoutGlobalScopes()->find($session->reservation_id)
+            : ($session->subscription_id !== null ? Subscription::withoutGlobalScopes()->find($session->subscription_id) : null);
 
-        if ($vehicles->isEmpty()) {
+        if ($link === null) {
             return collect();
         }
 
         return AuthorizedPickup::query()
-            ->whereIn('user_id', $vehicles->pluck('user_id'))
+            ->where('user_id', $link->user_id)
             ->whereNull('revoked_at')
             ->where(fn ($query) => $query->whereNull('valid_until')->orWhere('valid_until', '>', now()))
-            ->where(fn ($query) => $query->whereNull('vehicle_id')->orWhereIn('vehicle_id', $vehicles->pluck('id')))
+            ->where(fn ($query) => $query->whereNull('vehicle_id')->orWhere('vehicle_id', $link->vehicle_id))
             ->orderBy('name')
             ->get();
     }

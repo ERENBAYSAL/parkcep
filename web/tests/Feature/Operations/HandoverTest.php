@@ -6,9 +6,11 @@ use App\Enums\StaffPermission;
 use App\Enums\UserRole;
 use App\Models\AuditLog;
 use App\Models\ParkingSession;
+use App\Services\HandoverService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
+use RuntimeException;
 use Tests\Concerns\BuildsReports;
 use Tests\TestCase;
 
@@ -337,5 +339,34 @@ class HandoverTest extends TestCase
 
         $this->assertDatabaseHas('audit_logs', ['action' => 'parking_lot.handover_settings_updated']);
         $this->assertSame('strict', $this->lot->fresh()->handover_mode);
+    }
+
+    public function test_entry_and_exit_are_undone_when_the_handover_details_cannot_be_saved(): void
+    {
+        $this->setMode('strict');
+
+        $broken = fn (string $method) => $this->partialMock(
+            HandoverService::class,
+            fn ($mock) => $mock->shouldReceive($method)->once()->andThrow(new RuntimeException('Bağlantı koptu'))
+        );
+
+        // Giris: teslim kodu yazilamadiysa arac iceride gorunmez ve yer bos kalir.
+        $broken('recordEntry');
+        $this->enter('34ABC123')->assertStatus(500);
+        $this->assertSame(0, ParkingSession::withoutGlobalScopes()->count());
+        $this->assertSame('available', $this->spotA->fresh()->status->value);
+
+        $this->app->forgetInstance(HandoverService::class);
+        $entered = $this->enter('34ABC123')->assertCreated();
+        $id = $entered->json('data.id');
+        $this->ready($id);
+
+        // Cikis: teslim bilgisi yazilamadiysa arac iceride kalir ve cikis yeniden denenebilir.
+        $broken('recordExit');
+        $this->leave($id, ['pickup_code' => $entered->json('pickup_code')])->assertStatus(500);
+        $this->assertSame('active', $this->sessionRow($id)->status->value);
+
+        $this->app->forgetInstance(HandoverService::class);
+        $this->leave($id, ['pickup_code' => $entered->json('pickup_code')])->assertOk();
     }
 }

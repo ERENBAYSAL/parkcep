@@ -6,7 +6,7 @@
 @section('content')
     <div x-data="customerPickups()" class="mx-auto max-w-5xl">
         <div class="flex flex-wrap items-start justify-between gap-3">
-            <p class="max-w-2xl text-sm text-slate-500 dark:text-slate-400">Aracınızı sizin yerinize teslim alabilecek kişiler. Otopark görevlisi, çıkışta bu listeyi görür ve teslim alanın kimliğini kontrol eder. Listede olmayan biri araç almaya gelirse görevli durumu ayrıca kayda geçirir.</p>
+            <p class="max-w-2xl text-sm text-slate-500 dark:text-slate-400">Aracınızı sizin yerinize teslim alabilecek kişiler. Rezervasyonla veya abonelikle giren aracınızda görevli çıkışta bu listeyi görür ve teslim alanın kimliğini kontrol eder. Listede olmayan biri araç almaya gelirse görevli durumu ayrıca kayda geçirir.</p>
             <button type="button" class="btn btn-primary" @click="openForm()"><x-icon name="plus" size="h-4 w-4" /> Yetkili ekle</button>
         </div>
 

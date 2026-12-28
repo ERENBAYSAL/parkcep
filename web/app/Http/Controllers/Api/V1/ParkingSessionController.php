@@ -136,12 +136,16 @@ class ParkingSessionController extends Controller
 
         $user = $request->user();
 
-        $session = $code !== '' || $reservationId !== null
-            ? $this->sessions->enterWithReservation($user, $parkingLot, $code, $data['plate'], $reservationId)
-            : $this->sessions->enterWalkIn($user, $parkingLot, $spotId, $data['plate']);
+        // Arac ve birakan kisi bilgileri giris ile ayni islemde yazilir; teslim guvenligi aciksa teslim kodu uretilir
+        // (duz metin yalnizca bu yanittadir).
+        $pickupCode = null;
+        $record = function (ParkingSession $opened) use ($parkingLot, $data, &$pickupCode): void {
+            $pickupCode = app(HandoverService::class)->recordEntry($opened, $parkingLot, $data);
+        };
 
-        // Arac ve birakan kisi bilgileri yazilir; teslim guvenligi aciksa teslim kodu uretilir (duz metin yalnizca bu yanittadir).
-        $pickupCode = app(HandoverService::class)->recordEntry($session, $parkingLot, $data);
+        $session = $code !== '' || $reservationId !== null
+            ? $this->sessions->enterWithReservation($user, $parkingLot, $code, $data['plate'], $reservationId, $record)
+            : $this->sessions->enterWalkIn($user, $parkingLot, $spotId, $data['plate'], $record);
 
         return (new ParkingSessionResource($session->load(['parkingSpot', 'payments'])))
             ->additional(['pickup_code' => $pickupCode])
@@ -179,12 +183,15 @@ class ParkingSessionController extends Controller
             'pickup_phone.regex' => Phone::MESSAGE,
         ]);
 
-        // Teslim kurali cikistan ONCE dogrulanir; teslim bilgisi cikis basariyla tamamlaninca kaydedilir.
+        // Teslim kurali cikistan ONCE dogrulanir; teslim bilgisi cikisla ayni islemde kaydedilir.
         $handover = app(HandoverService::class);
         $plan = $handover->verifyExit($parkingLot, $model, $input);
 
-        $exited = $this->sessions->exitVehicle($request->user(), $model);
-        $handover->recordExit($exited, $plan, $request->user());
+        $exited = $this->sessions->exitVehicle(
+            $request->user(),
+            $model,
+            fn (ParkingSession $closed) => $handover->recordExit($closed, $plan, $request->user()),
+        );
 
         return new ParkingSessionResource($exited->load(['parkingSpot', 'payments']));
     }
