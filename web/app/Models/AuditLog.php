@@ -34,13 +34,22 @@ class AuditLog extends Model
         static::deleting(fn () => throw new LogicException('Denetim kayitlari silinemez.'));
     }
 
-    public static function record(string $action, ?Model $subject = null, array $metadata = [], ?int $businessId = null): self
-    {
-        $user = auth()->user();
+    /**
+     * $actor verilmezse oturumdaki kullanici islemi yapan sayilir.
+     * Giris gibi oturumun henuz olmadigi islemlerde $actor acikca verilir.
+     */
+    public static function record(
+        string $action,
+        ?Model $subject = null,
+        array $metadata = [],
+        ?int $businessId = null,
+        ?User $actor = null,
+    ): self {
+        $actor ??= auth()->user() instanceof User ? auth()->user() : null;
 
         return static::create([
-            'business_id' => $businessId ?? ($user instanceof User ? $user->business_id : null),
-            'user_id' => $user?->getAuthIdentifier(),
+            'business_id' => $businessId ?? $actor?->business_id,
+            'user_id' => $actor?->getKey(),
             'action' => $action,
             'subject_type' => $subject?->getMorphClass(),
             'subject_id' => $subject?->getKey(),

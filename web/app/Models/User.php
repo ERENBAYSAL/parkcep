@@ -17,8 +17,17 @@ class User extends Authenticatable
     use HasApiTokens, HasFactory, Notifiable;
 
     /**
-     * role, business_id ve is_active bilerek mass-assignment disinda:
-     * bu alanlar yalnizca servis katmaninda acikca atanir.
+     * Veritabani varsayilanlariyla ayni olmali: yeni olusturulan nesne
+     * veritabanindan geri okunmadan da dogru davransin.
+     */
+    protected $attributes = [
+        'role' => 'customer',
+        'is_active' => true,
+    ];
+
+    /**
+     * role, business_id, is_active ve iki asamali dogrulama alanlari bilerek
+     * mass-assignment disinda: yalnizca servis katmaninda acikca atanir.
      */
     protected $fillable = [
         'name',
@@ -29,6 +38,9 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'two_factor_secret',
+        'two_factor_recovery_codes',
+        'two_factor_last_counter',
     ];
 
     protected function casts(): array
@@ -39,6 +51,10 @@ class User extends Authenticatable
             'role' => UserRole::class,
             'is_active' => 'boolean',
             'activated_at' => 'datetime',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'array',
+            'two_factor_confirmed_at' => 'datetime',
+            'two_factor_last_counter' => 'integer',
         ];
     }
 
@@ -75,6 +91,17 @@ class User extends Authenticatable
     public function isCustomer(): bool
     {
         return $this->role === UserRole::Customer;
+    }
+
+    /** Platform ve isletme yoneticileri icin iki asamali dogrulama zorunludur. */
+    public function requiresTwoFactor(): bool
+    {
+        return in_array($this->role, [UserRole::PlatformAdmin, UserRole::BusinessAdmin], true);
+    }
+
+    public function hasTwoFactorEnabled(): bool
+    {
+        return $this->two_factor_confirmed_at !== null && $this->two_factor_secret !== null;
     }
 
     /**
