@@ -1,0 +1,8 @@
+{
+  "message": "Bu aracın seçilen aralıkta başka bir rezervasyonu var.",
+  "errors": {
+    "vehicle_id": [
+      "Bu aracın seçilen aralıkta başka bir rezervasyonu var."
+    ]
+  }
+}

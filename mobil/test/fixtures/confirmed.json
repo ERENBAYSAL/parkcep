@@ -1,0 +1,35 @@
+{
+  "data": {
+    "id": 17,
+    "status": "confirmed",
+    "starts_at": "2026-12-29T08:00:00+00:00",
+    "ends_at": "2026-12-29T10:00:00+00:00",
+    "parking_lot": {
+      "id": 1,
+      "name": "Merkez Katlı Otopark"
+    },
+    "parking_spot": {
+      "id": 1,
+      "code": "A01"
+    },
+    "vehicle": {
+      "id": 1,
+      "plate": "41DGJ27",
+      "plate_formatted": "41 DGJ 27"
+    },
+    "estimated_fee": {
+      "amount_kurus": 10500,
+      "formatted": "105,00 TL",
+      "currency": "TRY",
+      "binding": false,
+      "tariff_id": 1,
+      "duration_minutes": 120
+    },
+    "qr_code": "PKY1.ornek-kod",
+    "qr_valid_from": "2026-12-29T07:45:00+00:00",
+    "qr_valid_until": "2026-12-29T08:15:00+00:00",
+    "can_cancel": true,
+    "cancel_deadline": "2026-12-29T07:00:00+00:00",
+    "cancelled_at": null
+  }
+}

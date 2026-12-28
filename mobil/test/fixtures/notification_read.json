@@ -1,0 +1,17 @@
+{
+  "data": {
+    "id": 6,
+    "type": "reservation.extended",
+    "title": "Rezervasyon süreniz uzatıldı",
+    "body": "Merkez Katlı Otopark otoparkı, A01 numaralı yer: yeni bitiş zamanı 29.12.2026 14:00. Ek ücret tahminidir; kesin ücret çıkışta gerçek süreye göre hesaplanır.",
+    "data": {
+      "ends_at": "2026-12-29T11:00:00+00:00",
+      "starts_at": "2026-12-29T08:00:00+00:00",
+      "parking_lot_id": 1,
+      "reservation_id": 17
+    },
+    "read": true,
+    "read_at": "2026-12-27T00:07:46+00:00",
+    "created_at": "2026-12-27T00:07:46+00:00"
+  }
+}

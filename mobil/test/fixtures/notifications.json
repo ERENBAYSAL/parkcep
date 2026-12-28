@@ -1,0 +1,84 @@
+{
+  "data": [
+    {
+      "id": 6,
+      "type": "reservation.extended",
+      "title": "Rezervasyon süreniz uzatıldı",
+      "body": "Merkez Katlı Otopark otoparkı, A01 numaralı yer: yeni bitiş zamanı 29.12.2026 14:00. Ek ücret tahminidir; kesin ücret çıkışta gerçek süreye göre hesaplanır.",
+      "data": {
+        "ends_at": "2026-12-29T11:00:00+00:00",
+        "starts_at": "2026-12-29T08:00:00+00:00",
+        "parking_lot_id": 1,
+        "reservation_id": 17
+      },
+      "read": false,
+      "read_at": null,
+      "created_at": "2026-12-27T00:07:46+00:00"
+    },
+    {
+      "id": 5,
+      "type": "reservation.confirmed",
+      "title": "Rezervasyonunuz onaylandı",
+      "body": "Merkez Katlı Otopark otoparkında A01 numaralı yer için rezervasyonunuz onaylandı. Başlangıç: 29.12.2026 11:00, bitiş: 29.12.2026 13:00. QR kodunuzu rezervasyon ekranından gösterebilirsiniz.",
+      "data": {
+        "ends_at": "2026-12-29T10:00:00+00:00",
+        "starts_at": "2026-12-29T08:00:00+00:00",
+        "parking_lot_id": 1,
+        "reservation_id": 17
+      },
+      "read": false,
+      "read_at": null,
+      "created_at": "2026-12-27T00:07:46+00:00"
+    },
+    {
+      "id": 1,
+      "type": "payment.created",
+      "title": "Ödeme kaydı oluşturuldu",
+      "body": "Merkez Katlı Otopark otoparkındaki park işleminiz için 150,00 TL tutarında nakit ödeme kaydı oluşturuldu (alındı).",
+      "data": {
+        "payment_id": 39,
+        "amount_kurus": 15000,
+        "parking_session_id": 44
+      },
+      "read": false,
+      "read_at": null,
+      "created_at": "2026-12-27T00:04:13+00:00"
+    }
+  ],
+  "links": {
+    "first": "http://127.0.0.1:8124/api/v1/notifications?page=1",
+    "last": "http://127.0.0.1:8124/api/v1/notifications?page=1",
+    "prev": null,
+    "next": null
+  },
+  "meta": {
+    "current_page": 1,
+    "from": 1,
+    "last_page": 1,
+    "links": [
+      {
+        "url": null,
+        "label": "&laquo; Previous",
+        "page": null,
+        "active": false
+      },
+      {
+        "url": "http://127.0.0.1:8124/api/v1/notifications?page=1",
+        "label": "1",
+        "page": 1,
+        "active": true
+      },
+      {
+        "url": null,
+        "label": "Next &raquo;",
+        "page": null,
+        "active": false
+      }
+    ],
+    "path": "http://127.0.0.1:8124/api/v1/notifications",
+    "per_page": 30,
+    "to": 3,
+    "total": 3
+  },
+  "unread_count": 3
+}
