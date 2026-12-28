@@ -36,6 +36,13 @@ php artisan serve --host=0.0.0.0 --port=8000                              # web/
 flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000
 ```
 
+iPhone'da ayrıca Xcode'a Apple hesabı eklenmeli, telefonda Geliştirici Modu açık olmalı ve takım kimliği `ios/Flutter/Signing.xcconfig` dosyasına (git dışında) `DEVELOPMENT_TEAM = ...` olarak yazılmalıdır. `flutter run` hata ayıklayıcıyı bağlarken takılırsa uygulama onsuz yüklenebilir:
+
+```bash
+flutter build ios --profile --dart-define=API_BASE_URL=http://192.168.1.20:8000
+xcrun devicectl device install app --device <cihaz-kimliği> build/ios/iphoneos/Runner.app
+```
+
 Kabloyla bağlı Android telefonda ağ gerekmez: `adb reverse tcp:8000 tcp:8000` komutundan sonra adres olarak `http://127.0.0.1:8000` verilir.
 
 Yayın sürümü yalnızca `https` adresiyle çalışır; adres verilmezse uygulama uyarı gösterir ve hiçbir istek göndermez:
