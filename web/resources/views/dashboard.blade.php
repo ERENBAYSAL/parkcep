@@ -143,23 +143,24 @@
         <div class="mx-auto max-w-6xl space-y-6" x-data="businessDashboard()">
             {{-- Otoparkın şu anki hâli: her kutu bir park yeri. --}}
             <section class="stage p-6 sm:p-9">
-                <div class="flex flex-wrap items-start justify-between gap-6" x-data="liveClock()">
-                    <p class="text-lg text-chalk"><span x-text="greeting()"></span>, {{ $first }}<span class="block text-sm">{{ $user->business?->name }}</span></p>
-                    <p class="text-left text-chalk sm:text-right"><span class="stage-clock" x-text="time()"></span><span class="block text-sm" x-text="date()"></span></p>
-                </div>
-
-                <div class="mt-5 grid items-end gap-x-12 gap-y-8 lg:grid-cols-[auto_minmax(0,1fr)]">
+                <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-6" x-data="liveClock()">
                     <div>
-                        <p class="stage-number" x-show="can('occupancy')"><span x-count="occupancy ? occupancy.available : null"></span><small>boş yer</small></p>
-                        <div class="mt-6 flex flex-wrap gap-2.5">
+                        <p class="text-lg text-chalk"><span x-text="greeting()"></span>, {{ $first }}<span class="block text-sm">{{ $user->business?->name }}</span></p>
+                        <p class="stage-number mt-6" x-show="can('occupancy')"><span x-count="occupancy ? occupancy.available : null"></span><small>boş yer</small></p>
+                    </div>
+
+                    <div class="sm:text-right">
+                        <p class="text-chalk"><span class="stage-clock" x-text="time()"></span><span class="block text-sm" x-text="date()"></span></p>
+                        <div class="mt-5 flex flex-wrap gap-2.5 sm:justify-end">
                             @if ($canGate)
                                 <a href="{{ route('gate.index') }}" class="stage-action"><x-icon name="gate" size="h-5 w-5" /> Giriş-Çıkış</a>
                             @endif
                             <a href="{{ route('reservations.index') }}" class="stage-action"><x-icon name="calendar" size="h-5 w-5" /> Rezervasyonlar</a>
                         </div>
                     </div>
+                </div>
 
-                    <div class="min-w-0 space-y-6" x-show="can('occupancy')">
+                <div class="stage-lots" x-show="can('occupancy')">
                         <template x-for="lot in lots" :key="lot.lot">
                             <div>
                                 <p class="flex flex-wrap items-baseline justify-between gap-x-4"><b class="font-display text-xl font-semibold" x-text="lot.lot"></b><span class="text-sm text-chalk" x-text="lot.occupied + ' dolu, ' + lot.reserved + ' rezerve, ' + lot.available + ' boş'"></span></p>
@@ -170,7 +171,6 @@
                                 </div>
                             </div>
                         </template>
-                    </div>
                 </div>
             </section>
 

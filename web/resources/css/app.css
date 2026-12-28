@@ -697,6 +697,8 @@
 
     .car-arrives { animation: car-in 1.1s cubic-bezier(0.16, 0.8, 0.24, 1) backwards; }
 
+    .stage-lots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1.75rem 2.5rem; margin-top: 2.25rem; }
+
     /* Yer şeridi: her kutu bir park yeri */
     .lane { display: flex; flex-wrap: wrap; row-gap: 0.6rem; padding-left: 2px; }
     .lane-floor { border-radius: 1rem; background: url('../images/grain.png'), var(--asphalt); padding: 0.9rem 1rem 0.75rem; }
@@ -759,7 +761,7 @@
     /* Kutular satırı hep doldurur; dar pencerede ikişerli dizilir, boş hücre kalmaz. */
     .stat-strip > * { flex: 1 1 var(--stat-min, 11rem); min-width: 0; }
 
-    @media (max-width: 1279px) {
+    @media (max-width: 1099px) {
         .stat-strip { --stat-min: 40%; }
     }
 
@@ -784,7 +786,7 @@
         font-variant-numeric: tabular-nums;
     }
 
-    .stat-money { font-size: 2.25rem; line-height: 1.52; white-space: nowrap; }
+    .stat-money { font-size: clamp(1.6rem, 2.3vw, 2.25rem); line-height: 2.13; white-space: nowrap; }
 
     .stat-note { min-height: 1.15rem; font-size: 0.875rem; color: #5d656f; }
     .dark .stat-note { color: #a0a7b0; }
@@ -1193,7 +1195,7 @@ table thead {
 
 .dark table thead { color: #bcc2c9; background: transparent; }
 @media (min-width: 640px) {
-    .card table :is(th, td) { padding-inline: 0.8rem; }
+    .card table :is(th, td) { padding-inline: clamp(0.45rem, 0.9vw, 0.8rem); }
     .card table :is(th, td):first-child { padding-left: 1.5rem; }
     .card table :is(th, td):last-child { padding-right: 1.5rem; }
 }

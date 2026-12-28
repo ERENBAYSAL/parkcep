@@ -81,7 +81,7 @@
                                     <td class="whitespace-nowrap px-5 py-3"><span class="plate" x-text="plate(r.plate)"></span></td>
                                     <td class="px-5 py-3" x-text="r.customer ? r.customer.name : '—'"></td>
                                     <td class="px-5 py-3" x-text="periodLabel(r.period)"></td>
-                                    <td class="whitespace-nowrap px-5 py-3 text-slate-500 dark:text-slate-400" x-text="when(r.starts_at) + ' → ' + when(r.ends_at)"></td>
+                                    <td class="px-5 py-3 text-slate-500 dark:text-slate-400" x-text="when(r.starts_at) + ' → ' + when(r.ends_at)"></td>
                                     <td class="px-5 py-3" x-text="r.parking_spot ? r.parking_spot.code : 'Genel'"></td>
                                     <td class="whitespace-nowrap px-5 py-3"><span class="font-medium" x-text="r.formatted"></span> <span class="text-xs text-slate-500 dark:text-slate-400" x-text="'· ' + methodLabel(r.payment_method)"></span></td>
                                     <td class="px-5 py-3">
