@@ -29,6 +29,31 @@ Görüntülerdeki kişi, plaka ve tutarlar örnek veridir.
 
 Kart ile gerçek ödeme alınmaz; ödeme yalnızca kayıt olarak tutulur.
 
+## Nasıl çalışıyor?
+
+```mermaid
+flowchart LR
+    M["Müşteri<br>Flutter uygulaması"] -->|REST API, belirteç| A
+    P["İşletme, personel, platform<br>web paneli"] -->|aynı API, oturum| A
+    A["Laravel API<br>/api/v1"] --> S["Servisler<br>iş kuralları"]
+    S --> V[("MySQL")]
+    Z["Zamanlanmış işler<br>hatırlatma, gelmeme, yedek"] --> S
+```
+
+## Çözülen başlıca sorunlar
+
+| Sorun | Çözüm |
+|---|---|
+| İki kişi aynı yeri aynı anda ayırtmak isterse | Yer 5 dakikalığına kilitlenir; satır kilitleri ve benzersiz indeksler ikinci isteği reddeder. |
+| Araç içerideyken tarife veya kampanya değişirse | Ücret koşulları girişte sabitlenir; eski tarife sürümleri değiştirilemez. |
+| Kapıda yanlış ücret alınırsa | Asıl kayıt değişmez; gerekçeli düzeltme kaydı eklenir ve gelir raporuna yansır. |
+| Biri başkasının plakasıyla rezervasyon yaparsa | Personel kapıda "Rezervasyon bu kişinin değil" diyerek aracı alır; işlem denetim kaydına düşer. |
+| Bir işletme başka işletmenin kaydını isterse | Sorgular işletmeye göre süzülür, yanıt `404` olur; her rota rollere göre test edilir. |
+
+## Testler
+
+Web tarafında 493, mobilde 61 otomatik test vardır. GitHub Actions her değişiklikte testleri, kod denetimini ve web paketlerinin güvenlik taramasını çalıştırır.
+
 ## Başlangıç
 
 1. Arka uç ve web paneli: [web/README.md](web/README.md) (Docker ile: [web/docs/DOCKER.md](web/docs/DOCKER.md))
