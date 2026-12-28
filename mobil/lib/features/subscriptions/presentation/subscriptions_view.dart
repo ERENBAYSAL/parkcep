@@ -67,8 +67,8 @@ class _SubscriptionCard extends StatelessWidget {
     final tone = !subscription.isActive
         ? BadgeTone.neutral
         : subscription.expiringSoon
-            ? BadgeTone.warning
-            : BadgeTone.positive;
+        ? BadgeTone.warning
+        : BadgeTone.positive;
 
     return AppCard(
       child: Column(
@@ -98,7 +98,9 @@ class _SubscriptionCard extends StatelessWidget {
           IconText(icon: Icons.directions_car_outlined, text: subscription.plate),
           IconText(
             icon: Icons.local_parking,
-            text: subscription.spotCode == null ? 'Uygun olan herhangi bir yer' : 'Size ayrılan yer: ${subscription.spotCode}',
+            text: subscription.spotCode == null
+                ? 'Uygun olan herhangi bir yer'
+                : 'Size ayrılan yer: ${subscription.spotCode}',
           ),
         ],
       ),

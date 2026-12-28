@@ -1,36 +1,42 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/di/app_dependencies.dart';
 import '../../../core/ui/theme.dart';
+import '../../../core/ui/widgets/car.dart';
 import '../../../core/ui/widgets/common_widgets.dart';
-import '../../../core/utils/formatters.dart';
+import '../../lots/data/models/parking_lot.dart';
+import '../../lots/presentation/lots_view_model.dart';
 import '../../notifications/presentation/notifications_view_model.dart';
-import '../../reservations/data/models/reservation.dart';
-import '../../reservations/presentation/reservation_card.dart';
 import '../../reservations/presentation/reservation_detail_view.dart';
 import '../../reservations/presentation/reservations_view_model.dart';
 import '../../subscriptions/presentation/subscriptions_view.dart';
+import '../../vehicles/data/models/vehicle.dart';
 import '../../vehicles/presentation/vehicles_view_model.dart';
+import 'parking_stage.dart';
 
+/// Ana ekran: üstte aracın durduğu (veya sizi bekleyen) park yeri, altında kısa yollar.
 class DashboardView extends StatelessWidget {
   const DashboardView({
     super.key,
     required this.vehicles,
+    required this.lots,
     required this.reservations,
     required this.notifications,
     required this.onRefresh,
     required this.onOpenVehicles,
+    required this.onOpenLot,
     required this.onFindLot,
     required this.onOpenNotifications,
   });
 
   final VehiclesViewModel vehicles;
+  final LotsViewModel lots;
   final ReservationsViewModel reservations;
   final NotificationsViewModel notifications;
   final Future<void> Function() onRefresh;
   final VoidCallback onOpenVehicles;
+  final void Function(ParkingLot lot) onOpenLot;
   final VoidCallback onFindLot;
   final VoidCallback onOpenNotifications;
 
@@ -38,79 +44,79 @@ class DashboardView extends StatelessWidget {
   Widget build(BuildContext context) {
     final session = AppScope.of(context).session;
 
-    return Scaffold(
-      body: SafeArea(
-        child: RefreshIndicator(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // Üst bölüm iki temada da koyu asfalttır.
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        body: RefreshIndicator(
+          edgeOffset: MediaQuery.paddingOf(context).top,
           onRefresh: onRefresh,
           child: ListenableBuilder(
-            listenable: Listenable.merge([session, vehicles, reservations, notifications]),
+            listenable: Listenable.merge([session, vehicles, lots, reservations, notifications]),
             builder: (context, _) {
               final user = session.user;
+              final next = reservations.next;
 
               return ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
                 children: [
-                  if (user != null && !user.emailVerified) ...[
-                    _VerifyBanner(onResend: session.resendVerification),
-                    const SizedBox(height: 12),
-                  ],
-                  _Hero(
+                  ParkingStage(
                     name: user?.firstName ?? '',
                     unread: notifications.unread,
                     onOpenNotifications: onOpenNotifications,
+                    reservation: next,
+                    loading: !reservations.loaded && reservations.error == null,
+                    carColor: carPaint(_vehicleOf(next?.plate)?.color),
+                    onOpen: next == null ? onFindLot : () => openReservation(context, next.id, reservations),
                   ),
-                  const SizedBox(height: 16),
-                  _NextReservation(viewModel: reservations, onFindLot: onFindLot),
-                  const SizedBox(height: 16),
-                  AppCard(
-                    onTap: onOpenVehicles,
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.primaryContainer,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Icon(Icons.directions_car, color: Theme.of(context).colorScheme.onPrimaryContainer),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Kayıtlı araç', style: Theme.of(context).textTheme.labelLarge),
-                              Text(
-                                vehicles.loaded ? '${vehicles.items.length}' : '—',
-                                style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const Icon(Icons.chevron_right),
-                      ],
+                  if (!reservations.loaded && reservations.error != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                      child: InlineMessage(message: reservations.error!),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  AppCard(
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(builder: (_) => const SubscriptionsView()),
+                  if (user != null && !user.emailVerified)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                      child: _VerifyBanner(onResend: session.resendVerification),
                     ),
-                    child: const Row(
-                      children: [
-                        Icon(Icons.card_membership_outlined),
-                        SizedBox(width: 14),
-                        Expanded(child: Text('Aboneliklerim')),
-                        Icon(Icons.chevron_right),
-                      ],
-                    ),
-                  ),
-                  if (vehicles.error != null && !vehicles.loaded) ...[
-                    const SizedBox(height: 12),
-                    InlineMessage(message: vehicles.error!),
+                  if (lots.items.isNotEmpty) ...[
+                    _SectionTitle('Otoparklar', action: 'Tümü', onAction: onFindLot),
+                    _LotStrip(lots: lots.items.take(6).toList(), onOpen: onOpenLot),
                   ],
+                  const _SectionTitle('Kısa yollar'),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: _GarageTile(vehicles: vehicles, onTap: onOpenVehicles),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _ShortcutTile(
+                              label: 'Aboneliklerim',
+                              onTap: () => Navigator.of(
+                                context,
+                              ).push(MaterialPageRoute<void>(builder: (_) => const SubscriptionsView())),
+                              child: Icon(
+                                Icons.event_repeat_rounded,
+                                size: 40,
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (vehicles.error != null && !vehicles.loaded)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                      child: InlineMessage(message: vehicles.error!),
+                    ),
                 ],
               );
             },
@@ -119,150 +125,165 @@ class DashboardView extends StatelessWidget {
       ),
     );
   }
-}
 
-/// Sıradaki rezervasyon; yoksa otopark aramaya yönlendirir.
-class _NextReservation extends StatelessWidget {
-  const _NextReservation({required this.viewModel, required this.onFindLot});
-
-  final ReservationsViewModel viewModel;
-  final VoidCallback onFindLot;
-
-  @override
-  Widget build(BuildContext context) {
-    final Reservation? next = viewModel.next;
-
-    if (!viewModel.loaded && viewModel.error != null) {
-      return InlineMessage(message: viewModel.error!);
-    }
-
-    if (next == null) {
-      return FilledButton.icon(
-        onPressed: onFindLot,
-        icon: const Icon(Icons.local_parking),
-        label: const Text('Park yeri ayırt'),
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          next.status == ReservationStatus.inProgress ? 'Şu an park halinde' : 'Sıradaki rezervasyon',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: 8),
-        ReservationCard(reservation: next, onTap: () => openReservation(context, next.id, viewModel)),
-      ],
-    );
-  }
-}
-
-/// Selamlama, tarih, canlı saat (Türkiye saati) ve bildirim düğmesi.
-class _Hero extends StatefulWidget {
-  const _Hero({required this.name, required this.unread, required this.onOpenNotifications});
-
-  final String name;
-  final int unread;
-  final VoidCallback onOpenNotifications;
-
-  @override
-  State<_Hero> createState() => _HeroState();
-}
-
-class _HeroState extends State<_Hero> {
-  late DateTime _now;
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-
-    _now = Formatters.nowIstanbul();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) {
-        setState(() => _now = Formatters.nowIstanbul());
+  Vehicle? _vehicleOf(String? plate) {
+    for (final vehicle in vehicles.items) {
+      if (vehicle.plateFormatted == plate) {
+        return vehicle;
       }
-    });
+    }
+
+    return null;
   }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text, {this.action, this.onAction});
+
+  final String text;
+  final String? action;
+  final VoidCallback? onAction;
 
   @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 26, 8, 8),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Row(
+        children: [
+          Expanded(child: Text(text, style: Theme.of(context).textTheme.titleLarge)),
+          if (action != null) TextButton(onPressed: onAction, child: Text(action!)),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Yana kaydırılan otoparklar.
+class _LotStrip extends StatelessWidget {
+  const _LotStrip({required this.lots, required this.onOpen});
+
+  final List<ParkingLot> lots;
+  final void Function(ParkingLot lot) onOpen;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    child: IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, lot) in lots.indexed) ...[
+            if (i > 0) const SizedBox(width: 12),
+            SizedBox(
+              width: 218,
+              child: _LotTile(lot: lot, onTap: () => onOpen(lot)),
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
+}
+
+class _LotTile extends StatelessWidget {
+  const _LotTile({required this.lot, required this.onTap});
+
+  final ParkingLot lot;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final seconds = _now.second.toString().padLeft(2, '0');
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final campaign = lot.campaigns.firstOrNull;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: AppTheme.asphalt,
-        // Yazılar okunsun diye fotoğrafın üstüne koyu katman iner.
-        image: DecorationImage(
-          image: const AssetImage('assets/images/garage.jpg'),
-          fit: BoxFit.cover,
-          colorFilter: ColorFilter.mode(AppTheme.night.withValues(alpha: 0.72), BlendMode.srcOver),
-        ),
-      ),
+    return AppCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '${Formatters.greeting(_now.hour)}, ${widget.name}',
-                  style: theme.textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
-                ),
-              ),
-              IconButton(
-                tooltip: widget.unread == 0 ? 'Bildirimler' : 'Bildirimler, ${widget.unread} okunmamış',
-                color: Colors.white,
-                onPressed: widget.onOpenNotifications,
-                icon: Badge(
-                  isLabelVisible: widget.unread > 0,
-                  label: Text(widget.unread > 99 ? '99+' : '${widget.unread}'),
-                  child: const Icon(Icons.notifications_outlined),
-                ),
-              ),
-            ],
+          Text(lot.name, style: theme.textTheme.titleMedium, maxLines: 2, overflow: TextOverflow.ellipsis),
+          const SizedBox(height: 4),
+          Text(
+            lot.address ?? '',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(color: muted),
           ),
-          const SizedBox(height: 8),
-          // Büyük yazı boyutunda saat satıra sığmazsa küçülür.
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  Formatters.time(_now),
-                  style: theme.textTheme.displaySmall?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 6, left: 2),
-                  child: Text(
-                    ':$seconds',
-                    style: theme.textTheme.titleMedium?.copyWith(color: Colors.white),
-                  ),
-                ),
-              ],
+          const Spacer(),
+          const SizedBox(height: 22),
+          Text(lot.tariff?.headline ?? 'Tarife yok', style: theme.textTheme.titleMedium),
+          if (campaign != null)
+            Container(
+              margin: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+              decoration: BoxDecoration(color: AppTheme.paint, borderRadius: BorderRadius.circular(6)),
+              child: Text(campaign.label, style: AppTheme.sign(15, color: AppTheme.ink, height: 1.2)),
             ),
-          ),
-          const SizedBox(height: 2),
-          Text(Formatters.longDate(_now), style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white)),
         ],
       ),
+    );
+  }
+}
+
+class _ShortcutTile extends StatelessWidget {
+  const _ShortcutTile({required this.label, required this.child, required this.onTap});
+
+  final String label;
+  final Widget child;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+    onTap: onTap,
+    padding: const EdgeInsets.all(18),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        SizedBox(
+          height: 62,
+          child: Align(alignment: Alignment.topLeft, child: child),
+        ),
+        const SizedBox(height: 14),
+        Text(label, style: Theme.of(context).textTheme.titleMedium),
+      ],
+    ),
+  );
+}
+
+/// Kayıtlı araçlar, kendi renkleriyle yan yana.
+class _GarageTile extends StatelessWidget {
+  const _GarageTile({required this.vehicles, required this.onTap});
+
+  final VehiclesViewModel vehicles;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final count = vehicles.items.length;
+
+    return _ShortcutTile(
+      label: !vehicles.loaded
+          ? 'Araçlarım'
+          : count == 0
+          ? 'Araç ekleyin'
+          : '$count kayıtlı araç',
+      onTap: onTap,
+      child: count == 0
+          ? Icon(Icons.add_circle_outline_rounded, size: 40, color: Theme.of(context).colorScheme.primary)
+          : Row(
+              children: [
+                for (final vehicle in vehicles.items.take(4))
+                  Padding(
+                    padding: const EdgeInsets.only(right: 7),
+                    child: CarView(color: carPaint(vehicle.color), length: 60),
+                  ),
+              ],
+            ),
     );
   }
 }
@@ -306,8 +327,11 @@ class _VerifyBannerState extends State<_VerifyBanner> {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: scheme.tertiaryContainer, borderRadius: BorderRadius.circular(12)),
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 10),
+      decoration: BoxDecoration(
+        color: scheme.tertiaryContainer,
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

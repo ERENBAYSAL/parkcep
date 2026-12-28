@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/di/app_dependencies.dart';
+import '../../../core/ui/theme.dart';
+import '../../../core/ui/widgets/asphalt.dart';
 import '../../../core/ui/widgets/common_widgets.dart';
 import '../../pickups/presentation/pickups_view.dart';
 import 'account_forms.dart';
@@ -23,7 +25,7 @@ class AccountView extends StatelessWidget {
         actions: [
           TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Vazgeç')),
           FilledButton(
-            style: FilledButton.styleFrom(minimumSize: const Size(0, 40)),
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: const Text('Çıkış yap'),
           ),
@@ -39,94 +41,108 @@ class AccountView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final session = AppScope.of(context).session;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Hesap')),
-      body: ListenableBuilder(
-        listenable: session,
-        builder: (context, _) {
-          final user = session.user;
+      body: SafeArea(
+        bottom: false,
+        child: ListenableBuilder(
+          listenable: session,
+          builder: (context, _) {
+            final user = session.user;
 
-          if (user == null) {
-            return const SizedBox.shrink();
-          }
+            if (user == null) {
+              return const SizedBox.shrink();
+            }
 
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              AppCard(
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 26,
-                      backgroundColor: scheme.primary,
-                      child: Text(
-                        user.name.isEmpty ? '?' : user.name.characters.first.toUpperCase(),
-                        style: TextStyle(color: scheme.onPrimary, fontSize: 20, fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(user.name, style: theme.textTheme.titleMedium),
-                          Text(user.email, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
-                          Text(
-                            user.emailVerified ? 'E-posta doğrulandı' : 'E-posta doğrulanmadı',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: user.emailVerified ? scheme.onSurfaceVariant : scheme.error,
+            return ListView(
+              padding: EdgeInsets.fromLTRB(0, 0, 0, 24 + MediaQuery.paddingOf(context).bottom),
+              children: [
+                const ScreenTitle('Hesap'),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Asphalt(
+                    borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+                    child: OnAsphalt(
+                      child: Padding(
+                        padding: const EdgeInsets.all(22),
+                        child: Row(
+                          children: [
+                            CustomPaint(
+                              painter: const BayPainter(color: AppTheme.paint, width: 4, fill: Color(0x1FFFC72C)),
+                              child: SizedBox(
+                                width: 62,
+                                height: 74,
+                                child: Center(
+                                  child: Text(
+                                    user.name.isEmpty ? '?' : user.name.characters.first.toUpperCase(),
+                                    textScaler: TextScaler.noScaling,
+                                    style: AppTheme.sign(42, color: Colors.white),
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 18),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(user.name, style: AppTheme.sign(27, height: 1.15)),
+                                  const SizedBox(height: 4),
+                                  Text(user.email, style: const TextStyle(color: AppTheme.chalk, fontSize: 15)),
+                                  if (!user.emailVerified)
+                                    const Text(
+                                      'E-posta doğrulanmadı',
+                                      style: TextStyle(color: AppTheme.paint, fontSize: 14, height: 1.6),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              AppCard(
-                padding: EdgeInsets.zero,
-                child: Column(
-                  children: [
-                    _MenuRow(
-                      icon: Icons.badge_outlined,
-                      label: 'Ad soyad',
-                      onTap: () => _open(context, EditNameView(currentName: user.name)),
+                const SizedBox(height: 16),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Material(
+                    color: scheme.surface,
+                    borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      children: [
+                        _MenuRow(
+                          icon: Icons.badge_outlined,
+                          label: 'Ad soyad',
+                          onTap: () => _open(context, EditNameView(currentName: user.name)),
+                        ),
+                        _MenuRow(
+                          icon: Icons.group_outlined,
+                          label: 'Teslim yetkililerim',
+                          onTap: () => _open(context, const PickupsView()),
+                        ),
+                        _MenuRow(
+                          icon: Icons.lock_outline_rounded,
+                          label: 'Parola değiştir',
+                          onTap: () => _open(context, const ChangePasswordView()),
+                        ),
+                        _MenuRow(icon: Icons.logout_rounded, label: 'Çıkış yap', onTap: () => _confirmSignOut(context)),
+                      ],
                     ),
-                    const Divider(height: 1),
-                    _MenuRow(
-                      icon: Icons.group_outlined,
-                      label: 'Teslim yetkililerim',
-                      onTap: () => _open(context, const PickupsView()),
-                    ),
-                    const Divider(height: 1),
-                    _MenuRow(
-                      icon: Icons.lock_outline,
-                      label: 'Parola değiştir',
-                      onTap: () => _open(context, const ChangePasswordView()),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 24),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                onPressed: () => _confirmSignOut(context),
-                icon: const Icon(Icons.logout),
-                label: const Text('Çıkış yap'),
-              ),
-              const SizedBox(height: 8),
-              TextButton(
-                style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48), foregroundColor: scheme.error),
-                onPressed: () => _open(context, const DeleteAccountView()),
-                child: const Text('Hesabımı sil'),
-              ),
-            ],
-          );
-        },
+                const SizedBox(height: 12),
+                TextButton(
+                  style: TextButton.styleFrom(minimumSize: const Size.fromHeight(52), foregroundColor: scheme.error),
+                  onPressed: () => _open(context, const DeleteAccountView()),
+                  child: const Text('Hesabımı sil'),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -141,6 +157,14 @@ class _MenuRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(leading: Icon(icon), title: Text(label), trailing: const Icon(Icons.chevron_right), onTap: onTap);
+    final theme = Theme.of(context);
+
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+      leading: Icon(icon, color: theme.colorScheme.primary, size: 26),
+      title: Text(label, style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500)),
+      trailing: Icon(Icons.chevron_right_rounded, color: theme.colorScheme.onSurfaceVariant),
+      onTap: onTap,
+    );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/ui/theme.dart';
 import '../../../core/ui/widgets/common_widgets.dart';
 import '../../../core/ui/widgets/paged_list_body.dart';
 import '../../../core/utils/formatters.dart';
@@ -52,12 +53,10 @@ class NotificationsView extends StatelessWidget {
       ),
       body: PagedListBody<AppNotification>(
         viewModel: viewModel,
-        emptyIcon: Icons.notifications_none,
+        emptyIcon: Icons.notifications_none_rounded,
         emptyMessage: 'Henüz bildiriminiz yok.',
-        itemBuilder: (context, notification) => _NotificationCard(
-          notification: notification,
-          onTap: () => _open(context, notification),
-        ),
+        itemBuilder: (context, notification) =>
+            _NotificationCard(notification: notification, onTap: () => _open(context, notification)),
       ),
     );
   }
@@ -80,12 +79,20 @@ class _NotificationCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            notification.read ? Icons.notifications_none : Icons.notifications_active,
-            color: notification.read ? muted : theme.colorScheme.primary,
-            semanticLabel: notification.read ? 'Okundu' : 'Okunmadı',
+          // Okunmamış bildirimin başında sarı işaret durur.
+          Semantics(
+            label: notification.read ? 'Okundu' : 'Okunmadı',
+            child: Container(
+              width: 11,
+              height: 11,
+              margin: const EdgeInsets.only(top: 6),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: notification.read ? theme.colorScheme.outlineVariant : AppTheme.paint,
+              ),
+            ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

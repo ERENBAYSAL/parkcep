@@ -1,33 +1,58 @@
 import 'package:flutter/material.dart';
 
-/// Kenarlıklı, gölgesiz kart (web panelindeki kart görünümü).
+import '../theme.dart';
+import 'asphalt.dart';
+import 'pressable.dart';
+
+/// Zeminden rengiyle ayrılan yumuşak köşeli yüzey. Dokunulabiliyorsa basınca içeri çöker.
 class AppCard extends StatelessWidget {
-  const AppCard({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.onTap});
+  const AppCard({super.key, required this.child, this.padding = const EdgeInsets.all(20), this.onTap});
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
-    return Card(
-      margin: EdgeInsets.zero,
-      elevation: 0,
+  Widget build(BuildContext context) => Pressable(
+    onTap: onTap,
+    child: Material(
+      color: Theme.of(context).colorScheme.surface,
+      borderRadius: BorderRadius.circular(AppTheme.cardRadius),
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: scheme.outlineVariant),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(padding: padding, child: child),
-      ),
-    );
-  }
+      child: Padding(padding: padding, child: child),
+    ),
+  );
 }
 
+/// Sekme ekranlarının büyük başlığı.
+class ScreenTitle extends StatelessWidget {
+  const ScreenTitle(this.text, {super.key, this.trailing});
+
+  final String text;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 14, 12, 10),
+    child: Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(text, style: Theme.of(context).textTheme.headlineMedium),
+            ),
+          ),
+        ),
+        ?trailing,
+      ],
+    ),
+  );
+}
+
+/// Boş park yeri çizimiyle boş durum: ne eksikse yeri hazır bekler.
 class EmptyState extends StatelessWidget {
   const EmptyState({super.key, required this.icon, required this.message, this.action});
 
@@ -45,10 +70,17 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 56, color: scheme.outline),
-            const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant)),
-            if (action != null) ...[const SizedBox(height: 16), action!],
+            CustomPaint(
+              painter: BayPainter(color: scheme.outline, width: 4),
+              child: SizedBox(width: 92, height: 112, child: Icon(icon, size: 38, color: scheme.onSurfaceVariant)),
+            ),
+            const SizedBox(height: 22),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+            if (action != null) ...[const SizedBox(height: 22), action!],
           ],
         ),
       ),
@@ -90,26 +122,24 @@ class InlineMessage extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(8)),
-      child: Text(message, style: TextStyle(color: foreground)),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(18)),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(isError ? Icons.error_outline_rounded : Icons.info_outline_rounded, size: 21, color: foreground),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(message, style: TextStyle(color: foreground, height: 1.35)),
+          ),
+        ],
+      ),
     );
   }
 }
 
-InputDecoration fieldDecoration({
-  required String label,
-  String? errorText,
-  String? hintText,
-  Widget? suffixIcon,
-}) {
-  return InputDecoration(
-    labelText: label,
-    errorText: errorText,
-    hintText: hintText,
-    suffixIcon: suffixIcon,
-    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-  );
+InputDecoration fieldDecoration({required String label, String? errorText, String? hintText, Widget? suffixIcon}) {
+  return InputDecoration(labelText: label, errorText: errorText, hintText: hintText, suffixIcon: suffixIcon);
 }
 
 enum BadgeTone { neutral, positive, warning, negative }
@@ -132,9 +162,12 @@ class StatusBadge extends StatelessWidget {
     };
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(8)),
-      child: Text(label, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: foreground)),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      decoration: ShapeDecoration(color: background, shape: const StadiumBorder()),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(color: foreground, fontWeight: FontWeight.w600),
+      ),
     );
   }
 }
@@ -181,7 +214,7 @@ Future<bool> confirmDestructive(
         TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Vazgeç')),
         FilledButton(
           style: FilledButton.styleFrom(
-            minimumSize: const Size(0, 40),
+            minimumSize: const Size(0, 48),
             backgroundColor: scheme.error,
             foregroundColor: scheme.onError,
           ),

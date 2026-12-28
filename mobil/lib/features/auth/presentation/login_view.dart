@@ -60,103 +60,115 @@ class _LoginViewState extends State<LoginView> {
         child: Column(
           children: [
             const _PhotoHeader(),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 468),
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(24, 24, 24, 24 + MediaQuery.of(context).padding.bottom),
-                child: ListenableBuilder(
-                  listenable: Listenable.merge([_viewModel, session]),
-                  builder: (context, _) {
-                    return Form(
-                      key: _formKey,
-                      child: AutofillGroup(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Text('Giriş yap', style: theme.textTheme.headlineSmall),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Rezervasyonlarınızı ve araçlarınızı yönetin.',
-                              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                            ),
-                            const SizedBox(height: 24),
-                            if (session.message != null) ...[
-                              InlineMessage(message: session.message!, isError: false),
-                              const SizedBox(height: 16),
-                            ],
-                            if (_viewModel.error != null) ...[
-                              InlineMessage(message: _viewModel.error!),
-                              const SizedBox(height: 16),
-                            ],
-                            TextFormField(
-                              controller: _email,
-                              keyboardType: TextInputType.emailAddress,
-                              autocorrect: false,
-                              textInputAction: TextInputAction.next,
-                              autofillHints: const [AutofillHints.username, AutofillHints.email],
-                              decoration: fieldDecoration(label: 'E-posta', errorText: _viewModel.fieldError('email')),
-                              validator: (value) =>
-                                  (value == null || !value.contains('@')) ? 'Geçerli bir e-posta girin.' : null,
-                            ),
-                            const SizedBox(height: 16),
-                            TextFormField(
-                              controller: _password,
-                              obscureText: _obscure,
-                              textInputAction: TextInputAction.done,
-                              autofillHints: const [AutofillHints.password],
-                              onFieldSubmitted: (_) => _submit(),
-                              decoration: fieldDecoration(
-                                label: 'Parola',
-                                errorText: _viewModel.fieldError('password'),
-                                suffixIcon: IconButton(
-                                  tooltip: _obscure ? 'Parolayı göster' : 'Parolayı gizle',
-                                  icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
-                                  onPressed: () => setState(() => _obscure = !_obscure),
-                                ),
+            Container(
+              width: double.infinity,
+              transform: Matrix4.translationValues(0, -AppTheme.sheetRadius, 0),
+              alignment: Alignment.topCenter,
+              decoration: BoxDecoration(
+                color: theme.scaffoldBackgroundColor,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(AppTheme.sheetRadius)),
+              ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 468),
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(24, 30, 24, 0 + MediaQuery.of(context).padding.bottom),
+                  child: ListenableBuilder(
+                    listenable: Listenable.merge([_viewModel, session]),
+                    builder: (context, _) {
+                      return Form(
+                        key: _formKey,
+                        child: AutofillGroup(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text('Giriş yap', style: theme.textTheme.headlineSmall),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Rezervasyonlarınızı ve araçlarınızı yönetin.',
+                                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                               ),
-                              validator: (value) => (value == null || value.isEmpty) ? 'Parolanızı girin.' : null,
-                            ),
-                            Align(
-                              alignment: Alignment.centerRight,
-                              child: TextButton(
-                                onPressed: () => Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) => ForgotPasswordView(initialEmail: _email.text.trim()),
+                              const SizedBox(height: 24),
+                              if (session.message != null) ...[
+                                InlineMessage(message: session.message!, isError: false),
+                                const SizedBox(height: 16),
+                              ],
+                              if (_viewModel.error != null) ...[
+                                InlineMessage(message: _viewModel.error!),
+                                const SizedBox(height: 16),
+                              ],
+                              TextFormField(
+                                controller: _email,
+                                keyboardType: TextInputType.emailAddress,
+                                autocorrect: false,
+                                textInputAction: TextInputAction.next,
+                                autofillHints: const [AutofillHints.username, AutofillHints.email],
+                                decoration: fieldDecoration(
+                                  label: 'E-posta',
+                                  errorText: _viewModel.fieldError('email'),
+                                ),
+                                validator: (value) =>
+                                    (value == null || !value.contains('@')) ? 'Geçerli bir e-posta girin.' : null,
+                              ),
+                              const SizedBox(height: 16),
+                              TextFormField(
+                                controller: _password,
+                                obscureText: _obscure,
+                                textInputAction: TextInputAction.done,
+                                autofillHints: const [AutofillHints.password],
+                                onFieldSubmitted: (_) => _submit(),
+                                decoration: fieldDecoration(
+                                  label: 'Parola',
+                                  errorText: _viewModel.fieldError('password'),
+                                  suffixIcon: IconButton(
+                                    tooltip: _obscure ? 'Parolayı göster' : 'Parolayı gizle',
+                                    icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                                    onPressed: () => setState(() => _obscure = !_obscure),
                                   ),
                                 ),
-                                child: const Text('Parolamı unuttum'),
+                                validator: (value) => (value == null || value.isEmpty) ? 'Parolanızı girin.' : null,
                               ),
-                            ),
-                            const SizedBox(height: 12),
-                            FilledButton(
-                              onPressed: _viewModel.busy ? null : _submit,
-                              child: _viewModel.busy
-                                  ? const SizedBox(
-                                      width: 20,
-                                      height: 20,
-                                      child: CircularProgressIndicator(strokeWidth: 2),
-                                    )
-                                  : const Text('Giriş yap'),
-                            ),
-                            const SizedBox(height: 16),
-                            Wrap(
-                              alignment: WrapAlignment.center,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                const Text('Hesabınız yok mu?'),
-                                TextButton(
-                                  onPressed: () => Navigator.of(
-                                    context,
-                                  ).push(MaterialPageRoute<void>(builder: (_) => const RegisterView())),
-                                  child: const Text('Hesap oluşturun'),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton(
+                                  onPressed: () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => ForgotPasswordView(initialEmail: _email.text.trim()),
+                                    ),
+                                  ),
+                                  child: const Text('Parolamı unuttum'),
                                 ),
-                              ],
-                            ),
-                          ],
+                              ),
+                              const SizedBox(height: 12),
+                              FilledButton(
+                                onPressed: _viewModel.busy ? null : _submit,
+                                child: _viewModel.busy
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(strokeWidth: 2),
+                                      )
+                                    : const Text('Giriş yap'),
+                              ),
+                              const SizedBox(height: 16),
+                              Wrap(
+                                alignment: WrapAlignment.center,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  const Text('Hesabınız yok mu?'),
+                                  TextButton(
+                                    onPressed: () => Navigator.of(
+                                      context,
+                                    ).push(MaterialPageRoute<void>(builder: (_) => const RegisterView())),
+                                    child: const Text('Hesap oluşturun'),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
               ),
             ),
@@ -167,7 +179,7 @@ class _LoginViewState extends State<LoginView> {
   }
 }
 
-/// Web'deki giriş sayfasıyla aynı otopark fotoğrafı ve marka.
+/// Tam genişlikte otopark fotoğrafı; form, üstüne binen yuvarlak köşeli bir sayfadadır.
 class _PhotoHeader extends StatelessWidget {
   const _PhotoHeader();
 
@@ -179,7 +191,8 @@ class _PhotoHeader extends StatelessWidget {
       value: SystemUiOverlayStyle.light,
       child: Container(
         width: double.infinity,
-        height: media.size.height * 0.36,
+        height: media.size.height * 0.44,
+        padding: EdgeInsets.fromLTRB(24, media.padding.top + 12, 24, AppTheme.sheetRadius + 26),
         decoration: const BoxDecoration(
           color: AppTheme.asphalt,
           image: DecorationImage(
@@ -188,28 +201,27 @@ class _PhotoHeader extends StatelessWidget {
             alignment: Alignment(0, 0.35),
           ),
         ),
-        alignment: Alignment.bottomLeft,
-        child: Container(
-          color: AppTheme.brand,
-          padding: const EdgeInsets.fromLTRB(24, 10, 20, 10),
-          child: const Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              BrandMark(size: 36),
-              SizedBox(width: 12),
-              Flexible(
-                child: Text(
-                  'Park Yönetim',
-                  style: TextStyle(
-                    fontFamily: AppTheme.displayFont,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            BrandMark(size: 52),
+            Spacer(),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.bottomLeft,
+              child: Text(
+                'Yeriniz\nhazır.',
+                style: TextStyle(
+                  fontFamily: AppTheme.displayFont,
+                  fontSize: 58,
+                  height: 0.98,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                  shadows: [Shadow(color: Color(0xB3000000), blurRadius: 22)],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

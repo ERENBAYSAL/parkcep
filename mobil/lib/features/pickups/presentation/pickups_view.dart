@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/di/app_dependencies.dart';
 import '../../../core/ui/widgets/common_widgets.dart';
+import '../../../core/ui/widgets/paged_list_body.dart';
 import '../../../core/utils/formatters.dart';
 import '../data/models/authorized_pickup.dart';
 import 'pickup_form_sheet.dart';
@@ -75,9 +76,7 @@ class _PickupsViewState extends State<PickupsView> {
           final error = _viewModel.error;
 
           if (!_viewModel.loaded) {
-            return error != null
-                ? ErrorView(message: error, onRetry: _viewModel.load)
-                : const Center(child: CircularProgressIndicator());
+            return error != null ? ErrorView(message: error, onRetry: _viewModel.load) : const ListSkeleton();
           }
 
           return RefreshIndicator(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/di/app_dependencies.dart';
+import '../../../core/ui/widgets/bay_nav_bar.dart';
 import '../../account/presentation/account_view.dart';
 import '../../auth/presentation/session_view_model.dart';
 import '../../lots/data/models/parking_lot.dart';
@@ -102,14 +103,17 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true,
       body: IndexedStack(
         index: _index,
         children: [
           DashboardView(
             vehicles: _vehicles,
+            lots: _lots,
             reservations: _reservations,
             notifications: _notifications,
-            onRefresh: () => Future.wait([_refresh(), _vehicles.load(force: true)]),
+            onRefresh: () => Future.wait([_refresh(), _vehicles.load(force: true), _lots.reload()]),
+            onOpenLot: _openLot,
             onOpenVehicles: () => _select(_vehiclesTab),
             onFindLot: () => _select(_lotsTab),
             onOpenNotifications: _openNotifications,
@@ -120,23 +124,23 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           const AccountView(),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: _select,
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.dashboard_outlined), selectedIcon: Icon(Icons.dashboard), label: 'Panel'),
-          NavigationDestination(icon: Icon(Icons.search), label: 'Otopark'),
-          NavigationDestination(
-            icon: Icon(Icons.event_note_outlined),
-            selectedIcon: Icon(Icons.event_note),
+      bottomNavigationBar: BayNavBar(
+        index: _index,
+        onSelect: _select,
+        items: const [
+          BayNavItem(icon: Icons.home_outlined, selectedIcon: Icons.home_rounded, label: 'Panel'),
+          BayNavItem(icon: Icons.local_parking_rounded, selectedIcon: Icons.local_parking_rounded, label: 'Otopark'),
+          BayNavItem(
+            icon: Icons.confirmation_number_outlined,
+            selectedIcon: Icons.confirmation_number_rounded,
             label: 'Rezervasyon',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.directions_car_outlined),
-            selectedIcon: Icon(Icons.directions_car),
+          BayNavItem(
+            icon: Icons.directions_car_outlined,
+            selectedIcon: Icons.directions_car_rounded,
             label: 'Araçlarım',
           ),
-          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Hesap'),
+          BayNavItem(icon: Icons.person_outline_rounded, selectedIcon: Icons.person_rounded, label: 'Hesap'),
         ],
       ),
     );

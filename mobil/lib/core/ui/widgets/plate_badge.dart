@@ -22,29 +22,34 @@ class PlateBadge extends StatelessWidget {
     return Semantics(
       label: 'Plaka $plate',
       excludeSemantics: true,
-      child: Container(
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border.all(color: const Color(0xFF1B1F24), width: 1.5),
-          borderRadius: BorderRadius.circular(4),
-        ),
-        child: IntrinsicHeight(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                color: AppTheme.brand,
-                alignment: Alignment.bottomCenter,
-                padding: const EdgeInsets.fromLTRB(4, 0, 4, 2),
-                child: Text('TR', style: style(fontSize * 0.55, Colors.white)),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                child: Text(plate, style: style(fontSize, const Color(0xFF111417))),
-              ),
-            ],
+      // Büyük yazıda satıra sığmazsa plaka bölünmez, küçülür.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(color: const Color(0xFF1B1F24), width: 1.5),
+            borderRadius: BorderRadius.circular(4),
+          ),
+          child: IntrinsicHeight(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  color: AppTheme.brand,
+                  alignment: Alignment.bottomCenter,
+                  padding: const EdgeInsets.fromLTRB(4, 0, 4, 2),
+                  child: Text('TR', style: style(fontSize * 0.55, Colors.white)),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  child: Text(plate, style: style(fontSize, const Color(0xFF111417))),
+                ),
+              ],
+            ),
           ),
         ),
       ),

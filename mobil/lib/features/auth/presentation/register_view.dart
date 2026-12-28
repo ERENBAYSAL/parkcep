@@ -94,7 +94,8 @@ class _RegisterViewState extends State<RegisterView> {
                           autocorrect: false,
                           textInputAction: TextInputAction.next,
                           decoration: fieldDecoration(label: 'Ad soyad', errorText: _viewModel.fieldError('name')),
-                          validator: (value) => (value == null || value.trim().length < 3) ? 'Adınızı ve soyadınızı girin.' : null,
+                          validator: (value) =>
+                              (value == null || value.trim().length < 3) ? 'Adınızı ve soyadınızı girin.' : null,
                         ),
                         const SizedBox(height: 16),
                         TextFormField(
@@ -103,7 +104,8 @@ class _RegisterViewState extends State<RegisterView> {
                           autocorrect: false,
                           textInputAction: TextInputAction.next,
                           decoration: fieldDecoration(label: 'E-posta', errorText: _viewModel.fieldError('email')),
-                          validator: (value) => (value == null || !value.contains('@')) ? 'Geçerli bir e-posta girin.' : null,
+                          validator: (value) =>
+                              (value == null || !value.contains('@')) ? 'Geçerli bir e-posta girin.' : null,
                         ),
                         const SizedBox(height: 16),
                         TextFormField(
@@ -119,7 +121,8 @@ class _RegisterViewState extends State<RegisterView> {
                               onPressed: () => setState(() => _obscure = !_obscure),
                             ),
                           ),
-                          validator: (value) => (value == null || value.length < 10) ? 'Parola en az 10 karakter olmalı.' : null,
+                          validator: (value) =>
+                              (value == null || value.length < 10) ? 'Parola en az 10 karakter olmalı.' : null,
                         ),
                         const SizedBox(height: 4),
                         Text(

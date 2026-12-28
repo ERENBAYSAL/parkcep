@@ -51,12 +51,10 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
             if (_viewModel.sent) {
               return EmptyState(
                 icon: Icons.mark_email_read_outlined,
-                message: 'Bu adresle kayıtlı bir hesap varsa sıfırlama bağlantısını gönderdik. '
+                message:
+                    'Bu adresle kayıtlı bir hesap varsa sıfırlama bağlantısını gönderdik. '
                     'E-postanızdaki bağlantıyı açıp yeni parolanızı belirleyin, sonra buradan giriş yapın.',
-                action: FilledButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Girişe dön'),
-                ),
+                action: FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Girişe dön')),
               );
             }
 

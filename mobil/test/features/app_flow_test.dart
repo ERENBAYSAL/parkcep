@@ -361,11 +361,16 @@ void main() {
   });
 
   for (final (brightness, icons) in [(Brightness.light, Brightness.dark), (Brightness.dark, Brightness.light)]) {
-    testWidgets('panelde saat ve pil simgeleri zeminde okunur: ${brightness.name}', (tester) async {
+    testWidgets('saat ve pil simgeleri zeminde okunur: ${brightness.name}', (tester) async {
       tester.platformDispatcher.platformBrightnessTestValue = brightness;
       addTearDown(tester.platformDispatcher.clearAllTestValues);
 
       await startApp(tester, bookingServer());
+
+      // Panelin üstü iki temada da koyu asfalttır; diğer sekmeler temanın zeminindedir.
+      expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.light);
+
+      await tapText(tester, 'Hesap');
 
       expect(SystemChrome.latestStyle?.statusBarIconBrightness, icons);
     });

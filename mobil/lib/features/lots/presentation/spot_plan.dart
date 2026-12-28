@@ -3,47 +3,63 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../../core/ui/theme.dart';
+import '../../../core/ui/widgets/asphalt.dart';
+import '../../../core/ui/widgets/car.dart';
+import '../../../core/ui/widgets/pressable.dart';
 import '../data/models/availability.dart';
 
-/// Otoparkın yerleşim planı. Konumu tanımlı yerler plandaki satır/sütununda, diğerleri altında listelenir.
+/// Otoparkın kuşbakışı planı. Dolu yerlerde araç durur; seçilen yere kullanıcının aracı girer.
+/// Konumu tanımlı yerler plandaki satır/sütununda, diğerleri altında listelenir.
 class SpotPlan extends StatelessWidget {
   const SpotPlan({
     super.key,
     required this.availability,
     required this.selectedId,
     required this.loading,
+    required this.carColor,
     required this.onSelect,
   });
 
   final Availability availability;
   final int? selectedId;
   final bool loading;
+  final Color carColor;
   final void Function(SpotAvailability spot) onSelect;
 
-  static const double _width = 52;
-  static const double _height = 68;
-  static const double _aisle = 20;
+  static const double _width = 66;
+  static const double _height = 108;
+  static const double _aisle = 46;
 
   @override
   Widget build(BuildContext context) {
     final placed = availability.spots.where((s) => s.row != null && s.col != null).toList();
     final loose = availability.spots.where((s) => s.row == null || s.col == null).toList();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('${availability.availableSpots} / ${availability.totalSpots} yer boş'),
-        SizedBox(height: 8, child: loading ? const LinearProgressIndicator() : null),
-        const SizedBox(height: 4),
-        const _Legend(),
-        const SizedBox(height: 12),
-        if (placed.isNotEmpty)
-          _Floor(child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: _grid(placed))),
-        if (loose.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          _Floor(child: Wrap(spacing: 8, runSpacing: _aisle, children: loose.map(_tile).toList())),
-        ],
-      ],
+    return AnimatedOpacity(
+      opacity: loading ? 0.55 : 1,
+      duration: const Duration(milliseconds: 200),
+      child: Asphalt(
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+        child: SizedBox(
+          width: double.infinity,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (placed.isNotEmpty)
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.fromLTRB(20, 26, 20, 22),
+                  child: _grid(placed),
+                ),
+              if (loose.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
+                  child: Wrap(runSpacing: 24, children: loose.map(_tile).toList()),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -55,9 +71,18 @@ class SpotPlan extends StatelessWidget {
 
     return SizedBox(
       width: cols * _width,
-      height: rows * (_height + _aisle) - _aisle,
+      height: rows * (_height + _aisle),
       child: Stack(
+        clipBehavior: Clip.none,
         children: [
+          for (var row = 0; row < rows; row++)
+            Positioned(
+              left: 0,
+              right: 0,
+              top: row * (_height + _aisle) + _height,
+              height: _aisle,
+              child: const CustomPaint(painter: _AislePainter()),
+            ),
           for (final spot in spots)
             Positioned(
               left: (spot.col! - firstCol) * _width,
@@ -70,111 +95,107 @@ class SpotPlan extends StatelessWidget {
   }
 
   Widget _tile(SpotAvailability spot) => _SpotTile(
-        spot: spot,
-        size: const Size(_width, _height),
-        selected: spot.id == selectedId,
-        onTap: spot.available ? () => onSelect(spot) : null,
-      );
+    spot: spot,
+    size: const Size(_width, _height),
+    selected: spot.id == selectedId,
+    carColor: carColor,
+    onTap: spot.available ? () => onSelect(spot) : null,
+  );
 }
 
-/// Asfalt zemin.
-class _Floor extends StatelessWidget {
-  const _Floor({required this.child});
-
-  final Widget child;
+/// Yol: kesik orta çizgi ve gidiş oku.
+class _AislePainter extends CustomPainter {
+  const _AislePainter();
 
   @override
-  Widget build(BuildContext context) => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
-        decoration: BoxDecoration(color: AppTheme.asphalt, borderRadius: BorderRadius.circular(8)),
-        child: child,
-      );
-}
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0x3DFFFFFF)
+      ..strokeWidth = 2.5
+      ..style = PaintingStyle.stroke;
+    final y = size.height / 2;
 
-class _Legend extends StatelessWidget {
-  const _Legend();
-
-  @override
-  Widget build(BuildContext context) {
-    Widget item(Color color, String label) => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 14,
-              height: 14,
-              decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3)),
-            ),
-            const SizedBox(width: 6),
-            Text(label, style: Theme.of(context).textTheme.bodySmall),
-          ],
-        );
-
-    return Wrap(
-      spacing: 16,
-      runSpacing: 6,
-      children: [
-        item(AppTheme.bay, 'Boş'),
-        item(_SpotTile.taken, 'Dolu'),
-        item(AppTheme.brand, 'Seçtiğiniz'),
-      ],
-    );
+    for (var x = 4.0; x < size.width - 10; x += 26) {
+      canvas.drawLine(Offset(x, y), Offset(x + 13, y), paint);
+    }
   }
+
+  @override
+  bool shouldRepaint(_AislePainter oldDelegate) => false;
 }
 
-/// Zemine boyanmış park yeri: üstü ve yanları beyaz çizgili, girişi açık.
 class _SpotTile extends StatelessWidget {
-  const _SpotTile({required this.spot, required this.size, required this.selected, required this.onTap});
-
-  static const Color taken = Color(0xFF454C55);
+  const _SpotTile({
+    required this.spot,
+    required this.size,
+    required this.selected,
+    required this.carColor,
+    required this.onTap,
+  });
 
   final SpotAvailability spot;
   final Size size;
   final bool selected;
+  final Color carColor;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final background = selected
-        ? AppTheme.brand
-        : spot.available
-            ? AppTheme.bay
-            : taken;
-    const line = BorderSide(color: Colors.white, width: 1.5);
+    final still = MediaQuery.disableAnimationsOf(context);
 
     return Semantics(
       button: true,
       enabled: spot.available,
       selected: selected,
       label: 'Park yeri ${spot.code}, ${spot.available ? 'boş' : 'dolu'}',
+      onTap: onTap,
       excludeSemantics: true,
-      child: Material(
-        color: background,
-        child: InkWell(
-          onTap: onTap,
-          child: Container(
-            width: size.width,
-            height: size.height,
-            decoration: const BoxDecoration(border: Border(top: line, left: line, right: line)),
-            padding: const EdgeInsets.all(5),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Pressable(
+        onTap: onTap,
+        scale: 0.94,
+        child: SizedBox.fromSize(
+          size: size,
+          child: CustomPaint(
+            painter: BayPainter(
+              color: selected ? AppTheme.paint : (spot.available ? Colors.white : const Color(0x66FFFFFF)),
+              width: selected ? 4 : 2.5,
+              fill: selected ? const Color(0x29FFC72C) : null,
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              clipBehavior: Clip.none,
               children: [
-                Icon(
-                  selected ? Icons.check_circle : (spot.available ? null : Icons.block),
-                  size: 20,
-                  color: selected ? AppTheme.paint : const Color(0xFFC2C7CD),
-                ),
-                SizedBox(
-                  height: 24,
-                  child: FittedBox(
+                if (!spot.available)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Opacity(opacity: 0.8, child: CarView(color: parkedPaint(spot.id), length: 90)),
+                  ),
+                if (selected)
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(begin: still ? 0 : 1, end: 0),
+                    duration: const Duration(milliseconds: 700),
+                    curve: Curves.easeOutQuart,
+                    builder: (context, value, child) => Transform.translate(
+                      offset: Offset(0, 4 + value * 74),
+                      child: Opacity(opacity: (1 - value).clamp(0, 1), child: child),
+                    ),
+                    child: CarView(color: carColor, length: 90),
+                  ),
+                // Boş yerde kod zemine boyalıdır; dolu ve seçili yerde aracın üstünde küçük etikettir.
+                Positioned(
+                  bottom: selected || !spot.available ? -8 : null,
+                  child: Container(
+                    padding: selected ? const EdgeInsets.symmetric(horizontal: 7, vertical: 2) : EdgeInsets.zero,
+                    decoration: selected
+                        ? BoxDecoration(color: AppTheme.paint, borderRadius: BorderRadius.circular(6))
+                        : null,
                     child: Text(
                       spot.code,
-                      style: TextStyle(
-                        fontFamily: AppTheme.displayFont,
-                        fontSize: 19,
-                        fontWeight: FontWeight.w600,
-                        color: spot.available ? Colors.white : const Color(0xFFDCDFE3),
+                      textScaler: TextScaler.noScaling,
+                      style: AppTheme.sign(
+                        spot.available && !selected ? 25 : 16,
+                        height: 1.15,
+                        color: selected ? AppTheme.ink : (spot.available ? Colors.white : AppTheme.chalk),
                       ),
                     ),
                   ),

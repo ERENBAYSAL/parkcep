@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/ui/theme.dart';
 import '../../../core/ui/widgets/common_widgets.dart';
 import '../../../core/ui/widgets/paged_list_body.dart';
 import '../../../core/utils/formatters.dart';
@@ -16,31 +17,33 @@ class LotsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Otopark bul')),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: TextField(
-              onChanged: viewModel.searchChanged,
-              textInputAction: TextInputAction.search,
-              autocorrect: false,
-              decoration: InputDecoration(
-                hintText: 'Otopark adı veya adres',
-                prefixIcon: const Icon(Icons.search),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            const ScreenTitle('Otopark bul'),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: TextField(
+                onChanged: viewModel.searchChanged,
+                textInputAction: TextInputAction.search,
+                autocorrect: false,
+                decoration: InputDecoration(
+                  hintText: 'Otopark adı veya adres',
+                  prefixIcon: const Icon(Icons.search_rounded),
+                ),
               ),
             ),
-          ),
-          Expanded(
-            child: PagedListBody<ParkingLot>(
-              viewModel: viewModel,
-              emptyIcon: Icons.search_off,
-              emptyMessage: 'Aramanıza uyan otopark bulunamadı.',
-              itemBuilder: (context, lot) => _LotCard(lot: lot, onTap: () => onOpen(lot)),
+            Expanded(
+              child: PagedListBody<ParkingLot>(
+                viewModel: viewModel,
+                emptyIcon: Icons.search_off_rounded,
+                emptyMessage: 'Aramanıza uyan otopark bulunamadı.',
+                itemBuilder: (context, lot) => _LotCard(lot: lot, onTap: () => onOpen(lot)),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -71,27 +74,106 @@ class _LotCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
 
     return AppCard(
       onTap: onTap,
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          Text(lot.name, style: theme.textTheme.titleLarge),
+          if (lot.address != null) ...[
+            const SizedBox(height: 4),
+            Text(lot.address!, style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
+          ],
+          const SizedBox(height: 18),
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.end,
+              spacing: 12,
+              runSpacing: 8,
               children: [
-                Text(lot.name, style: theme.textTheme.titleMedium),
-                if (lot.address != null) IconText(icon: Icons.place_outlined, text: lot.address!),
-                IconText(icon: Icons.schedule, text: openStateText(lot.hours)),
-                IconText(icon: Icons.payments_outlined, text: lot.tariff?.headline ?? 'Tarife henüz belirlenmemiş'),
-                for (final campaign in lot.campaigns)
-                  Padding(padding: const EdgeInsets.only(top: 10), child: CampaignTag(campaign: campaign)),
+                PriceText(tariff: lot.tariff),
+                OpenState(hours: lot.hours),
               ],
             ),
           ),
-          const Icon(Icons.chevron_right),
+          for (final campaign in lot.campaigns)
+            Padding(
+              padding: const EdgeInsets.only(top: 14),
+              child: CampaignTag(campaign: campaign),
+            ),
         ],
       ),
+    );
+  }
+}
+
+/// Büyük tutar, küçük birim: "60,00 TL / saat".
+class PriceText extends StatelessWidget {
+  const PriceText({super.key, required this.tariff, this.size = 27});
+
+  final Tariff? tariff;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final headline = tariff?.headline;
+
+    if (headline == null) {
+      return Text('Tarife henüz belirlenmemiş', style: Theme.of(context).textTheme.bodyMedium);
+    }
+
+    final cut = headline.indexOf(' / ');
+    final color = DefaultTextStyle.of(context).style.color;
+
+    return Text.rich(
+      TextSpan(
+        text: cut < 0 ? headline : headline.substring(0, cut),
+        style: AppTheme.sign(size, color: color),
+        children: [
+          if (cut >= 0)
+            TextSpan(
+              text: headline.substring(cut),
+              style: AppTheme.sign(size * 0.62, weight: FontWeight.w500, color: color),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Renkli nokta ve çalışma durumu.
+class OpenState extends StatelessWidget {
+  const OpenState({super.key, required this.hours});
+
+  final WorkingHours hours;
+
+  @override
+  Widget build(BuildContext context) {
+    final open = hours.always || hours.openNow;
+
+    return Text.rich(
+      TextSpan(
+        children: [
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: Container(
+              width: 9,
+              height: 9,
+              margin: const EdgeInsets.only(right: 7),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: open ? const Color(0xFF1FA463) : const Color(0xFFD0453A),
+              ),
+            ),
+          ),
+          TextSpan(text: openStateText(hours)),
+        ],
+      ),
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
     );
   }
 }

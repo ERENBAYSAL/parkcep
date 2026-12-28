@@ -1,10 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/di/app_dependencies.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/ui/theme.dart';
+import '../../../core/ui/widgets/asphalt.dart';
 import '../../../core/ui/widgets/common_widgets.dart';
+import '../../../core/ui/widgets/plate_badge.dart';
+import '../../../core/ui/widgets/ticket.dart';
 import '../../../core/utils/formatters.dart';
 import '../data/models/reservation.dart';
 import '../data/reservation_repository.dart';
@@ -82,10 +87,12 @@ class _ConfirmReservationViewState extends State<ConfirmReservationView> {
         return;
       }
 
+      HapticFeedback.heavyImpact();
+
       final navigator = Navigator.of(context);
 
       navigator.pop(true);
-      openReservation(navigator.context, confirmed.id, widget.reservations);
+      openReservation(navigator.context, confirmed.id, widget.reservations, fresh: true);
     } on ApiException catch (e) {
       if (mounted) {
         setState(() {
@@ -134,76 +141,158 @@ class _ConfirmReservationViewState extends State<ConfirmReservationView> {
       },
       child: Scaffold(
         appBar: AppBar(title: const Text('Son adım')),
-        body: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.all(16),
+        bottomNavigationBar: SafeArea(
+          minimum: const EdgeInsets.fromLTRB(16, 8, 16, 14),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              InlineMessage(
-                isError: _expired,
-                message: _expired
-                    ? 'Süre doldu ve yer serbest bırakıldı. Geri dönüp yeniden seçin.'
-                    : 'Yer sizin için ayrıldı. Onaylamak için kalan süre: $clock',
-              ),
-              const SizedBox(height: 12),
-              AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(reservation.lotName, style: theme.textTheme.titleLarge),
-                    const SizedBox(height: 6),
-                    IconText(icon: Icons.local_parking, text: 'Park yeri ${reservation.spotCode}'),
-                    IconText(icon: Icons.directions_car_outlined, text: reservation.plate),
-                    IconText(
-                      icon: Icons.schedule,
-                      text: '${Formatters.range(reservation.startsAt, reservation.endsAt)} '
-                          '(${Formatters.duration(reservation.durationMinutes)})',
-                    ),
-                    const Divider(height: 28),
-                    Row(
-                      children: [
-                        const Expanded(child: Text('Tahmini ücret')),
-                        Text(
-                          reservation.estimatedFee ?? 'Belirlenmemiş',
-                          style: theme.textTheme.titleLarge,
-                        ),
-                      ],
-                    ),
-                    if (reservation.discount case final discount?) ...[
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          Expanded(child: Text('${discount.name}: -${discount.amount}')),
-                          Text(
-                            discount.gross,
-                            style: TextStyle(
-                              color: theme.colorScheme.onSurfaceVariant,
-                              decoration: TextDecoration.lineThrough,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                    const SizedBox(height: 4),
-                    Text(
-                      'Şimdi ödeme alınmaz. Kesin ücret çıkışta gerçek süreye göre hesaplanır.',
-                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                    ),
-                  ],
-                ),
-              ),
-              if (_error != null) ...[const SizedBox(height: 12), InlineMessage(message: _error!)],
-              const SizedBox(height: 20),
+              if (_error != null) ...[InlineMessage(message: _error!), const SizedBox(height: 12)],
               FilledButton(
                 onPressed: _busy || _expired || _failed ? null : _confirm,
                 child: Text(_busy ? 'Bekleyin…' : 'Rezervasyonu onayla'),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 4),
               TextButton(
+                style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
                 onPressed: _busy ? null : _release,
                 child: Text(_expired || _failed ? 'Yeniden yer seç' : 'Vazgeç'),
               ),
             ],
           ),
+        ),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          children: [
+            Ticket(
+              topColor: AppTheme.asphalt,
+              bottomColor: theme.colorScheme.surface,
+              topBuilder: (child) => Asphalt(child: OnAsphalt(child: child)),
+              top: Column(
+                children: [
+                  _HoldRing(
+                    code: reservation.spotCode,
+                    left: _expired ? 0 : _left.inMilliseconds / _maxHold.inMilliseconds,
+                    clock: clock,
+                  ),
+                  const SizedBox(height: 18),
+                  Text(
+                    _expired
+                        ? 'Süre doldu ve yer serbest bırakıldı. Geri dönüp yeniden seçin.'
+                        : 'Yer sizin için ayrıldı. Halkadaki kalan süre bitmeden onaylayın.',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: AppTheme.chalk, fontSize: 15, height: 1.4),
+                  ),
+                ],
+              ),
+              bottom: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(reservation.lotName, style: theme.textTheme.titleLarge),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${Formatters.range(reservation.startsAt, reservation.endsAt)} '
+                    '(${Formatters.duration(reservation.durationMinutes)})',
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: 14),
+                  PlateBadge(reservation.plate),
+                  const Divider(height: 36),
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 12,
+                      children: [
+                        Text('Tahmini ücret', style: theme.textTheme.bodyLarge),
+                        Text(reservation.estimatedFee ?? 'Belirlenmemiş', style: AppTheme.sign(34, height: 1.15)),
+                      ],
+                    ),
+                  ),
+                  if (reservation.discount case final discount?) ...[
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${discount.name}: -${discount.amount}',
+                            style: TextStyle(color: theme.colorScheme.tertiary, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                        Text(
+                          discount.gross,
+                          style: TextStyle(
+                            color: theme.colorScheme.onSurfaceVariant,
+                            decoration: TextDecoration.lineThrough,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                  const SizedBox(height: 10),
+                  Text(
+                    'Şimdi ödeme alınmaz. Kesin ücret çıkışta gerçek süreye göre hesaplanır.',
+                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Ayrılan yerin kodu ve çevresinde azalan süre halkası. Son 30 saniyede halka kızarır.
+class _HoldRing extends StatelessWidget {
+  const _HoldRing({required this.code, required this.left, required this.clock});
+
+  final String code;
+  final double left;
+  final String clock;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = left < 0.1 ? const Color(0xFFFF7A6E) : AppTheme.paint;
+
+    return Semantics(
+      label: 'Park yeri $code, kalan süre $clock',
+      excludeSemantics: true,
+      child: SizedBox.square(
+        dimension: 178,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            SizedBox.expand(
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(end: left.clamp(0, 1)),
+                duration: const Duration(seconds: 1),
+                builder: (_, value, _) => CircularProgressIndicator(
+                  value: value,
+                  strokeWidth: 9,
+                  strokeCap: StrokeCap.round,
+                  color: color,
+                  backgroundColor: const Color(0x24FFFFFF),
+                ),
+              ),
+            ),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  code,
+                  textScaler: TextScaler.noScaling,
+                  style: AppTheme.sign(62, color: Colors.white),
+                ),
+                Text(
+                  clock,
+                  textScaler: TextScaler.noScaling,
+                  style: AppTheme.sign(24, color: color, height: 1.2),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
