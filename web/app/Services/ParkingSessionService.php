@@ -100,6 +100,8 @@ class ParkingSessionService
             ? $this->qr->verifyReservation($lot, Reservation::find($waivedReservationId), $plate)
             : $this->qr->verify($lot, (string) $code, $plate);
 
+        // Veritabani isleminden once: reddedilen gelis denetim kaydina yazilir ve geri alinmaz.
+        $this->rules->assertPlateAllowed($lot, $plate);
         $this->rules->assertLotOpen($lot);
         $tariff = $this->rules->requireTariff($lot);
 
@@ -169,6 +171,8 @@ class ParkingSessionService
         ?callable $afterOpen = null,
         bool $disowned = false,
     ): ParkingSession {
+        // Veritabani isleminden once: reddedilen gelis denetim kaydina yazilir ve geri alinmaz.
+        $this->rules->assertPlateAllowed($lot, $plate);
         $this->rules->assertLotOpen($lot);
         $tariff = $this->rules->requireTariff($lot);
 

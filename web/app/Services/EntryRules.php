@@ -22,6 +22,7 @@ class EntryRules
         private ReservationService $reservations,
         private TariffService $tariffs,
         private WorkingHoursService $hours,
+        private BlockedPlateService $blockedPlates,
     ) {}
 
     public function spotReservedSoon(ParkingSpot $spot): bool
@@ -72,6 +73,11 @@ class EntryRules
         if ($occupied) {
             throw $this->fail($message, 'spot_occupied', 409);
         }
+    }
+
+    public function assertPlateAllowed(ParkingLot $lot, string $plate): void
+    {
+        $this->blockedPlates->assertEntryAllowed($lot, $plate);
     }
 
     public function assertPlateFree(ParkingLot $lot, string $plate): void

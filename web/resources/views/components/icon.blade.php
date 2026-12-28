@@ -31,6 +31,9 @@
         @case('percent')
             <path d="M18 6 6 18" /><circle cx="7.500" cy="7.500" r="2.500" /><circle cx="16.500" cy="16.500" r="2.500" />
             @break
+        @case('ban')
+            <circle cx="12" cy="12" r="8.500" /><path d="M6 6l12 12" />
+            @break
         @case('plus')
             <path d="M12 5v14M5 12h14" />
             @break

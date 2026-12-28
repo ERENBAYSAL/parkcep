@@ -156,6 +156,10 @@ Bütün adresler `/api/v1` ile başlar. İstek ve yanıtlar JSON'dur (`Accept: a
 | PUT | `/campaigns/{campaign}` | işletme yöneticisi | Kampanyayı günceller. |
 | PATCH | `/campaigns/{campaign}/status` | işletme yöneticisi | Kampanyayı durdurur veya sürdürür. |
 | DELETE | `/campaigns/{campaign}` | işletme yöneticisi | Hiç kullanılmamış kampanyayı siler. |
+| GET | `/blocked-plates` | işletme yöneticisi | İstenmeyen plakalar (`q` ile arama). |
+| POST | `/blocked-plates` | işletme yöneticisi | Plakayı nedeniyle listeye ekler; süren işlemlerini `open` alanında bildirir. |
+| DELETE | `/blocked-plates/{blockedPlate}` | işletme yöneticisi | Plakayı listeden çıkarır. |
+| GET | `/parking-lots/{parkingLot}/blocked-plates/lookup` | işletme yöneticisi, personel | Kapıda istenmeyen plaka sorgusu (giriş-çıkış izni). |
 
 ## Personel, raporlar ve denetim
 

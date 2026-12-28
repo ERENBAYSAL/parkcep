@@ -164,9 +164,10 @@ export function gatePage(perms) {
             this.lookupBusy = true;
 
             try {
-                const [reservations, subscription, inside, last] = await Promise.all([
+                const [reservations, subscription, blocked, inside, last] = await Promise.all([
                     api('GET', this.lotUrl('/reservations/lookup') + qs({ plate })),
                     api('GET', this.lotUrl('/subscriptions/lookup') + qs({ plate })),
+                    api('GET', this.lotUrl('/blocked-plates/lookup') + qs({ plate })),
                     api('GET', this.lotUrl('/sessions') + qs({ plate, status: 'active' })),
                     api('GET', this.lotUrl('/sessions') + qs({ plate, status: 'completed' })),
                     this.loadSpots(),
@@ -182,6 +183,7 @@ export function gatePage(perms) {
                     plate,
                     reservations: reservations.data,
                     subscription: subscription.data,
+                    blocked: blocked.data,
                     inside: inside.data[0] ?? null,
                     last: last.data[0] ?? null,
                 };

@@ -32,7 +32,16 @@
                                 <div>
                                     <p class="font-semibold">Bu araç zaten içeride</p>
                                     <p class="mt-0.5" x-text="(lookup.inside.parking_spot ? lookup.inside.parking_spot.code + ' · ' : '') + 'giriş ' + when(lookup.inside.entry_at) + ' · ' + elapsed(lookup.inside.entry_at)"></p>
+                                    <p class="mt-1" x-show="lookup.blocked" x-text="lookup.blocked ? 'İstenmeyen plaka: ' + lookup.blocked.reason + '. Çıkışı normal yapılır.' : ''"></p>
                                     <button type="button" class="btn btn-primary mt-3 w-full" @click="openExit(lookup.inside)">Çıkış işlemine geç</button>
+                                </div>
+                            </template>
+
+                            <template x-if="kind() === 'blocked'">
+                                <div>
+                                    <p class="font-semibold">İstenmeyen plaka, içeri almayın</p>
+                                    <p class="mt-0.5" x-text="'Neden: ' + lookup.blocked.reason"></p>
+                                    <p class="mt-1 text-slate-500 dark:text-slate-400">Bir yanlışlık varsa işletme yöneticisi plakayı listeden çıkarabilir.</p>
                                 </div>
                             </template>
 
@@ -69,7 +78,7 @@
                                 <p class="mt-2">Plakadaki rezervasyon kullanılmayacak ve kayda geçecek. <button type="button" class="link" @click="disown(false)">Geri al</button></p>
                             </template>
 
-                            <template x-if="kind() !== 'inside' && kind() !== 'reservation' && laterReservation()">
+                            <template x-if="!['inside', 'reservation', 'blocked'].includes(kind()) && laterReservation()">
                                 <p class="mt-2" x-text="'Ayrıca ' + when(laterReservation().starts_at) + ' için rezervasyonu var.'"></p>
                             </template>
                         </div>

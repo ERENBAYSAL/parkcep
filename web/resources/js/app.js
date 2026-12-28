@@ -1,6 +1,7 @@
 import Alpine from 'alpinejs';
 import { accountPage } from './account.js';
 import { applicationsPage } from './applications.js';
+import { blockedPlatesPage } from './blocked-plates.js';
 import { campaignsPage } from './campaigns.js';
 import { closuresPage } from './closures.js';
 import {
@@ -114,6 +115,7 @@ Alpine.data('subscriptionsPage', () => {
 });
 
 Alpine.data('applicationsPage', applicationsPage);
+Alpine.data('blockedPlatesPage', blockedPlatesPage);
 Alpine.data('campaignsPage', campaignsPage);
 Alpine.data('closuresPage', closuresPage);
 Alpine.data('staffPage', staffPage);

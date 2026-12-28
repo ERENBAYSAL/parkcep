@@ -42,7 +42,7 @@ class ReservationService
     /** Icinde arac duran yer, bu sure icinde baslayacak yeni rezervasyonlara kapalidir. */
     public const OCCUPIED_BUFFER_MINUTES = 120;
 
-    public function __construct(private WorkingHoursService $hours) {}
+    public function __construct(private WorkingHoursService $hours, private BlockedPlateService $blockedPlates) {}
 
     /** Istekteki tarih alanlarini UTC ve dakika hassasiyetine cevirir. */
     public static function parseInterval(array $data): array
@@ -231,6 +231,9 @@ class ReservationService
             // Gecici kapanis, calisma saati degisikligi ve abonelik olusturma ile yarismayi onlemek icin otopark satiri kilitlenir.
             $lockedLot = ParkingLot::withoutGlobalScopes()->whereKey($lot->id)->lockForUpdate()->first() ?? $lot;
 
+            // Kilitsiz okumalar kilitlerden sonra gelir: once yapilan okuma eski goruntuyu sabitler, cakisan rezervasyon gorulmez.
+            $this->blockedPlates->assertReservable($lot, $vehicle->plate);
+
             if ($spot->status === ParkingSpotStatus::OutOfService) {
                 throw ValidationException::withMessages(['parking_spot_id' => ['Park yeri hizmet disi.']]);
             }
@@ -319,6 +322,8 @@ class ReservationService
             }
 
             $lot = ParkingLot::withoutGlobalScopes()->find($fresh->parking_lot_id);
+
+            $this->blockedPlates->assertReservable($lot, $fresh->plate);
 
             if ($spot === null || $spot->status === ParkingSpotStatus::OutOfService || ! $this->isBookable($lot)) {
                 throw $this->failure('Park yeri veya otopark su an rezervasyona uygun degil.', 'spot_unavailable', 409);

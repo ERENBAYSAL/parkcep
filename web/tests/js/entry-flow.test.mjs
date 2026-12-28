@@ -46,4 +46,6 @@ test('giriş türü plakaya göre belirlenir', () => {
     assert.equal(entryKind(lookup({ subscription: { parking_spot: null } }), false, now), 'general');
     assert.equal(entryKind(lookup(), true, now), 'walkin');
     assert.equal(entryKind(lookup(), false, now), 'refused');
+    assert.equal(entryKind(lookup({ blocked: { reason: 'x' }, reservations: [reservation(-10, 20)], subscription: {} }), true, now), 'blocked');
+    assert.equal(entryKind(lookup({ blocked: { reason: 'x' }, inside: {} }), true, now), 'inside');
 });

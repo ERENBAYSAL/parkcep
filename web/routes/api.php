@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\AccountSecurityController;
 use App\Http\Controllers\Api\V1\ActivationController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BlockedPlateController;
 use App\Http\Controllers\Api\V1\CampaignController;
 use App\Http\Controllers\Api\V1\CapacityController;
 use App\Http\Controllers\Api\V1\Customer\AuthorizedPickupController;
@@ -164,6 +165,10 @@ Route::prefix('v1')->group(function () {
                 ->whereNumber('parkingLot')
                 ->middleware('throttle:120,1');
 
+            Route::get('parking-lots/{parkingLot}/blocked-plates/lookup', [BlockedPlateController::class, 'lookup'])
+                ->whereNumber('parkingLot')
+                ->middleware('throttle:120,1');
+
             // Arac giris-cikis
             Route::get('parking-lots/{parkingLot}/walk-in/spots', [ParkingSessionController::class, 'walkInSpots'])
                 ->whereNumber('parkingLot');
@@ -245,6 +250,11 @@ Route::prefix('v1')->group(function () {
             Route::patch('campaigns/{campaign}/status', [CampaignController::class, 'updateStatus'])
                 ->whereNumber('campaign');
             Route::delete('campaigns/{campaign}', [CampaignController::class, 'destroy'])->whereNumber('campaign');
+
+            Route::get('blocked-plates', [BlockedPlateController::class, 'index']);
+            Route::post('blocked-plates', [BlockedPlateController::class, 'store'])->middleware('throttle:60,1');
+            Route::delete('blocked-plates/{blockedPlate}', [BlockedPlateController::class, 'destroy'])
+                ->whereNumber('blockedPlate');
 
             Route::get('staff', [StaffController::class, 'index']);
             Route::post('staff', [StaffController::class, 'store']);

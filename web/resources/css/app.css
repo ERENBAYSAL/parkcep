@@ -1045,7 +1045,7 @@
 .entry-result[data-kind='reservation'] { border-color: var(--paint); }
 .entry-result[data-kind='fixed'], .entry-result[data-kind='general'] { border-color: #4a80f5; }
 .entry-result[data-kind='walkin'] { border-color: #238456; }
-.entry-result[data-kind='inside'], .entry-result[data-kind='refused'] { border-color: #dc2626; }
+.entry-result[data-kind='inside'], .entry-result[data-kind='refused'], .entry-result[data-kind='blocked'] { border-color: #dc2626; }
 
 .arrival {
     display: flex;

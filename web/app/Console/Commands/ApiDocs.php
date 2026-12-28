@@ -147,6 +147,10 @@ class ApiDocs extends Command
             'PUT campaigns/{campaign}' => 'Kampanyayı günceller.',
             'PATCH campaigns/{campaign}/status' => 'Kampanyayı durdurur veya sürdürür.',
             'DELETE campaigns/{campaign}' => 'Hiç kullanılmamış kampanyayı siler.',
+            'GET blocked-plates' => 'İstenmeyen plakalar (`q` ile arama).',
+            'POST blocked-plates' => 'Plakayı nedeniyle listeye ekler; süren işlemlerini `open` alanında bildirir.',
+            'DELETE blocked-plates/{blockedPlate}' => 'Plakayı listeden çıkarır.',
+            'GET parking-lots/{parkingLot}/blocked-plates/lookup' => 'Kapıda istenmeyen plaka sorgusu (giriş-çıkış izni).',
         ],
         'Personel, raporlar ve denetim' => [
             'GET dashboard' => 'Gösterge paneli özetleri.',

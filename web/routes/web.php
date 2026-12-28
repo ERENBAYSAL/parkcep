@@ -62,6 +62,7 @@ Route::middleware(['auth', 'web.active'])->group(function () {
     Route::middleware('web.role:business_admin')->group(function () {
         Route::view('/subscriptions', 'subscriptions.index')->name('subscriptions.index');
         Route::view('/campaigns', 'campaigns.index')->name('campaigns.index');
+        Route::view('/blocked-plates', 'blocked-plates.index')->name('blocked-plates.index');
         Route::view('/closures', 'closures.index')->name('closures.index');
         Route::view('/staff', 'staff.index')->name('staff.index');
         Route::view('/audit-logs', 'audit.index')->name('audit.index');

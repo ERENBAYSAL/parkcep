@@ -2,8 +2,8 @@
 
 Bu doküman **veritabanı şemasından otomatik üretilir** (`php artisan park:db-docs`); elle düzenlemeyin.
 
-- Tablo sayısı: **37**
-- Yabancı anahtar sayısı: **77** (silme kuralı çoğunlukla `RESTRICT`: bağlı kaydı olan satır silinemez)
+- Tablo sayısı: **38**
+- Yabancı anahtar sayısı: **80** (silme kuralı çoğunlukla `RESTRICT`: bağlı kaydı olan satır silinemez)
 - Para tutarları tam sayı **kuruş**, zamanlar **UTC** olarak saklanır.
 - Eşzamanlılık ve bütünlük kuralları (çift rezervasyon, çift ödeme, çift giriş) satır kilitleri ve benzersiz indekslerle veritabanı düzeyinde korunur.
 
@@ -16,6 +16,9 @@ erDiagram
     users |o--o{ audit_logs : "user_id"
     users ||--o{ authorized_pickups : "user_id"
     vehicles |o--o{ authorized_pickups : "vehicle_id"
+    businesses ||--o{ blocked_plates : "business_id"
+    users ||--o{ blocked_plates : "created_by_id"
+    parking_lots |o--o{ blocked_plates : "last_seen_lot_id"
     users |o--o{ businesses : "reviewed_by_id"
     campaigns ||--o{ campaign_parking_lot : "campaign_id"
     parking_lots ||--o{ campaign_parking_lot : "parking_lot_id"
@@ -169,6 +172,33 @@ erDiagram
 
 - `user_id` → `users.id` (silme: RESTRICT)
 - `vehicle_id` → `vehicles.id` (silme: RESTRICT)
+
+### `blocked_plates`
+
+| Alan | Tür | Boş olabilir | Varsayılan | Anahtar |
+|---|---|---|---|---|
+| `id` | `bigint unsigned` | hayır |  | birincil (otomatik artan) |
+| `business_id` | `bigint unsigned` | hayır |  | indeksli |
+| `plate` | `varchar(12)` | hayır |  |  |
+| `reason` | `varchar(200)` | hayır |  |  |
+| `created_by_id` | `bigint unsigned` | hayır |  | indeksli |
+| `last_seen_at` | `datetime` | evet |  |  |
+| `last_seen_lot_id` | `bigint unsigned` | evet |  | indeksli |
+| `created_at` | `timestamp` | evet |  |  |
+| `updated_at` | `timestamp` | evet |  |  |
+
+**İndeksler**
+
+- `blocked_plates_business_id_plate_unique` (benzersiz): `business_id`, `plate`
+- `blocked_plates_created_by_id_foreign` (indeks): `created_by_id`
+- `blocked_plates_last_seen_lot_id_foreign` (indeks): `last_seen_lot_id`
+- `PRIMARY` (benzersiz): `id`
+
+**Yabancı anahtarlar**
+
+- `business_id` → `businesses.id` (silme: RESTRICT)
+- `created_by_id` → `users.id` (silme: RESTRICT)
+- `last_seen_lot_id` → `parking_lots.id` (silme: SET NULL)
 
 ### `businesses`
 

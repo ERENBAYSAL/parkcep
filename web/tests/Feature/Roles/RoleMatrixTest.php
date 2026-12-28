@@ -195,6 +195,10 @@ class RoleMatrixTest extends TestCase
             'PUT campaigns/{}' => ['admin'],
             'PATCH campaigns/{}/status' => ['admin'],
             'DELETE campaigns/{}' => ['admin'],
+            'GET parking-lots/{}/blocked-plates/lookup' => ['business', ['entry']],
+            'GET blocked-plates' => ['admin'],
+            'POST blocked-plates' => ['admin'],
+            'DELETE blocked-plates/{}' => ['admin'],
             'GET staff' => ['admin'],
             'POST staff' => ['admin'],
             'PATCH staff/{}' => ['admin'],
@@ -299,6 +303,9 @@ class RoleMatrixTest extends TestCase
             'starts_on' => now()->addDays(3)->toDateString(), 'ends_on' => now()->addDays(9)->toDateString(),
         ])->assertCreated()->json('data.id');
 
+        $blockedPlate = $this->postJson('/api/v1/blocked-plates', ['plate' => '01ABC123', 'reason' => 'Matris testi'])
+            ->assertCreated()->json('data.id');
+
         $session = $this->enterWalkIn('06AB1234', $this->spotB)->assertCreated()->json('data.id');
 
         // Arac iki saat iceride kalir: ucret sifirdan buyuk olur ve odeme kaydi alinabilir.
@@ -335,6 +342,7 @@ class RoleMatrixTest extends TestCase
             'closure' => $closure,
             'staff' => $staffEntry->id,
             'campaign' => $campaign,
+            'blockedPlate' => $blockedPlate,
             'refund' => $refund,
             'vehicle' => $vehicle->id,
             'notification' => 999999,

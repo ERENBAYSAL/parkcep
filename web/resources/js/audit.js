@@ -45,6 +45,9 @@ const LABELS = {
     'campaign.paused': 'Kampanya durduruldu',
     'campaign.resumed': 'Kampanya yeniden başlatıldı',
     'campaign.deleted': 'Kampanya silindi',
+    'blocked_plate.created': 'Plaka istenmeyenler listesine eklendi',
+    'blocked_plate.deleted': 'Plaka istenmeyenler listesinden çıkarıldı',
+    'blocked_plate.seen': 'İstenmeyen plaka kapıya geldi',
     'lot_closure.created': 'Geçici kapanış oluşturuldu',
     'lot_closure.cancelled': 'Geçici kapanış iptal edildi',
     'parking_lot.created': 'Otopark oluşturuldu',
@@ -94,6 +97,7 @@ const PREFIXES = {
     parking_spot: 'Park yeri',
     tariff: 'Tarife',
     campaign: 'Kampanya',
+    blocked_plate: 'İstenmeyen plaka',
     closure: 'Kapanış',
     reservation: 'Rezervasyon',
     subscription: 'Abonelik',
@@ -104,6 +108,7 @@ const PREFIXES = {
 };
 
 const SUBJECTS = {
+    BlockedPlate: 'İstenmeyen plaka',
     Reservation: 'Rezervasyon',
     ParkingSession: 'Park işlemi',
     Payment: 'Ödeme',

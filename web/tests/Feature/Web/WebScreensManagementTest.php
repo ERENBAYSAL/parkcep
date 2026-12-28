@@ -37,6 +37,7 @@ class WebScreensManagementTest extends TestCase
 
         $this->actingAs($admin)->get('/subscriptions')->assertOk()->assertSee('subscriptionsPage(', false);
         $this->actingAs($admin)->get('/campaigns')->assertOk()->assertSee('campaignsPage(', false);
+        $this->actingAs($admin)->get('/blocked-plates')->assertOk()->assertSee('blockedPlatesPage(', false);
         $this->actingAs($admin)->get('/closures')->assertOk()->assertSee('closuresPage(', false);
         $this->actingAs($admin)->get('/staff')->assertOk()->assertSee('staffPage(', false);
         $this->actingAs($admin)->get('/reports')->assertOk()->assertSee('reportsPage(', false);
@@ -56,7 +57,7 @@ class WebScreensManagementTest extends TestCase
     {
         $staff = $this->staffWith([StaffPermission::VehicleEntryExit, StaffPermission::RecordPayment, StaffPermission::EditSpots]);
 
-        foreach (['/subscriptions', '/campaigns', '/closures', '/staff'] as $url) {
+        foreach (['/subscriptions', '/campaigns', '/blocked-plates', '/closures', '/staff'] as $url) {
             $this->actingAs($staff)->get($url)->assertStatus(403);
         }
 
@@ -91,13 +92,13 @@ class WebScreensManagementTest extends TestCase
         $this->actingAs($staff)->get('/notifications')->assertOk();
 
         // Platform yoneticisi isletme ekranlarina giremez.
-        foreach (['/subscriptions', '/campaigns', '/closures', '/staff', '/reports'] as $url) {
+        foreach (['/subscriptions', '/campaigns', '/blocked-plates', '/closures', '/staff', '/reports'] as $url) {
             $this->actingAs($platform)->get($url)->assertStatus(403);
         }
 
         auth()->logout();
 
-        foreach (['/subscriptions', '/campaigns', '/closures', '/staff', '/reports', '/notifications'] as $url) {
+        foreach (['/subscriptions', '/campaigns', '/blocked-plates', '/closures', '/staff', '/reports', '/notifications'] as $url) {
             $this->get($url)->assertRedirect('/login');
         }
     }

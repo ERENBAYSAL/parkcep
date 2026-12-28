@@ -43,6 +43,7 @@
         if ($user->isBusinessAdmin()) {
             $management[] = ['route' => 'subscriptions.index', 'match' => 'subscriptions.*', 'label' => 'Abonelikler', 'icon' => 'ticket'];
             $management[] = ['route' => 'campaigns.index', 'match' => 'campaigns.*', 'label' => 'Kampanyalar', 'icon' => 'percent'];
+            $management[] = ['route' => 'blocked-plates.index', 'match' => 'blocked-plates.*', 'label' => 'İstenmeyen Plakalar', 'icon' => 'ban'];
             $management[] = ['route' => 'closures.index', 'match' => 'closures.*', 'label' => 'Saatler ve Kapanışlar', 'icon' => 'lock'];
             $management[] = ['route' => 'staff.index', 'match' => 'staff.*', 'label' => 'Personel', 'icon' => 'users'];
         }

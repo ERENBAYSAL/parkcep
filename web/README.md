@@ -30,6 +30,7 @@ Görüntülerdeki kişi, plaka ve tutarlar örnek veridir.
 - **Giriş masası:** plaka yazılınca abonelik veya rezervasyon kendiliğinden bulunur; QR kod kamerayla okutulur, müşteri kodu gösteremiyorsa kimlik kontrolüyle giriş yapılır ve denetim kaydına düşer.
 - **Giriş-çıkış ve ücretlendirme:** tek merkezi ücret hesaplayıcı (kuruş hassasiyeti, 24 saatlik dönem başına günlük üst limit, ücretsiz süre), değiştirilemez tarife sürümleri, ücret kilitleme, ödeme kayıtları, ödeme olmadan çıkış engeli.
 - **Kampanyalar:** otoparka, güne ve en az kalış süresine göre yüzde veya tutar indirimi. Koşullar araç girerken sabitlenir; birden fazla kampanya uyarsa müşterinin yararına olan uygulanır.
+- **İstenmeyen plakalar:** yönetici plakayı nedeniyle listeye ekler; araç kapıda alınmaz, rezervasyon yapamaz, abone olamaz. İçerideki aracın çıkışı engellenmez ve müşteri nedeni görmez.
 - **Abonelikler:** günlük/haftalık/aylık, genel kullanım veya sabit yer; iptalde otoparkın **iade kuralına** göre (iade yok / sabit oran / kullanılmayan süre oranı) iade kaydı ve "iade yapıldı" işaretleme.
 - **Tamamlanmış işlem düzeltme:** asıl kayıt hiç değişmez; gerekçeli düzeltme kaydı (saat, ücret, ödeme yöntemi) ve işaretli para defteri satırları gelir raporuna yansır.
 - **Raporlar:** altı rapor, filtreler, Excel (`.xlsx`), CSV ve PDF dışa aktarma.

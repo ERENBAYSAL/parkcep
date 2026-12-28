@@ -29,7 +29,11 @@ class SubscriptionService
 {
     public const MAX_START_DAYS_AHEAD = 90;
 
-    public function __construct(private ReservationService $reservations, private TariffService $tariffs) {}
+    public function __construct(
+        private ReservationService $reservations,
+        private TariffService $tariffs,
+        private BlockedPlateService $blockedPlates,
+    ) {}
 
     /** Verilen plakanin su an gecerli (baslamis, bitmemis, iptal edilmemis) aboneligi. */
     public function activeFor(int $lotId, string $plate, bool $lock = false): ?Subscription
@@ -103,6 +107,8 @@ class SubscriptionService
                 'plate' => ['Bu plaka musterinin kayitli araclari arasinda degil.'],
             ]);
         }
+
+        $this->blockedPlates->assertSubscribable($lot, $plate);
 
         $fixed = $lot->subscription_model === SubscriptionModel::FixedSpot;
         $spotId = $input['spot_id'] ?? null;

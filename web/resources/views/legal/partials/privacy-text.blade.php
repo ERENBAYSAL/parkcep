@@ -14,6 +14,7 @@
         <li><b>İşletme bilgileri (kurumsal hesaplar):</b> firma adı, şirket türü, vergi dairesi ve numarası, telefon, e-posta ve adres.</li>
         <li><b>Araç bilgileri:</b> plaka, marka, model, renk.</li>
         <li><b>İşlem bilgileri:</b> rezervasyonlar, giriş ve çıkış zamanları, park yeri, ücret ve ödeme kayıtları, abonelikler, araç teslim alan kişinin bilgileri (ad, telefon, yakınlık) ve teslim kayıtları.</li>
+        <li><b>İstenmeyen plaka kaydı:</b> otopark işletmesi, yaşanan bir olay nedeniyle hizmet vermek istemediği aracın plakasını ve nedenini kendi listesinde tutabilir; bu kayıt yalnızca o işletmede görünür.</li>
         <li><b>Teslim yetkilileri:</b> araç sahibinin tanımladığı kişilerin adı, telefonu ve yakınlık bilgisi. Bu kişilerin bilgilerini girmeden önce kendilerini bilgilendirmeniz gerekir.</li>
         <li><b>Güvenlik kayıtları:</b> giriş zamanları, IP adresi, tarayıcı ve cihaz türü, hesabınızda yapılan önemli işlemlerin kaydı.</li>
         <li><b>İletişim ve tercihler:</b> uygulama içi bildirimler, bildirim tercihleri, tarafımıza ilettiğiniz geri bildirim mesajları.</li>
@@ -25,7 +26,7 @@
     <ul class="mt-2 list-disc space-y-1 pl-5">
         <li>Hesabınızı oluşturmak, rezervasyon ve otopark hizmetini sunmak, ücret ve ödemeyi kayda geçirmek: <i>sözleşmenin kurulması ve ifası</i> (KVKK m.5/2-c).</li>
         <li>Muhasebe, vergi ve diğer mevzuattan doğan saklama yükümlülükleri: <i>hukuki yükümlülük</i> (m.5/2-ç).</li>
-        <li>Hesap güvenliği, yetkisiz erişim ve kötüye kullanımın önlenmesi, hata ayıklama: <i>meşru menfaat</i> (m.5/2-f).</li>
+        <li>Hesap güvenliği, otopark güvenliği (istenmeyen plaka kaydı dahil), yetkisiz erişim ve kötüye kullanımın önlenmesi, hata ayıklama: <i>meşru menfaat</i> (m.5/2-f).</li>
         <li>Hizmetle ilgili bildirimler (rezervasyon onayı, hatırlatma, güvenlik uyarıları) göndermek.</li>
     </ul>
 </section>
