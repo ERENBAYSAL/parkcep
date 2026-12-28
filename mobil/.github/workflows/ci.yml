@@ -1,0 +1,32 @@
+name: Testler
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v4
+
+      - name: Flutter kur
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.1'
+          cache: true
+
+      - name: Paketleri kur
+        run: flutter pub get
+
+      - name: Kod denetimi
+        run: flutter analyze
+
+      - name: Testler
+        run: flutter test
