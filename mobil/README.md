@@ -12,7 +12,7 @@ ParkCep'in müşteri uygulaması (Flutter, iOS ve Android). Arka uç ve yönetim
 - **Teslim yetkilileri:** rezervasyonla veya abonelikle giren aracı teslim alabilecek kişiler.
 - **Abonelikler ve bildirimler.** Açık ve koyu tema.
 
-Henüz yok: anlık (push) bildirim. Android sürümü henüz denenmedi. Gerçek ödeme alınmaz.
+Henüz yok: anlık (push) bildirim. Gerçek ödeme alınmaz.
 
 | Panel | Otopark | Yer seçimi | Onay | QR kod |
 |---|---|---|---|---|

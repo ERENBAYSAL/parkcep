@@ -52,7 +52,7 @@ flowchart LR
 
 ## Testler
 
-Web tarafında 493, mobilde 61 otomatik test vardır. GitHub Actions her değişiklikte testleri, kod denetimini ve web paketlerinin güvenlik taramasını çalıştırır.
+Web tarafında 500, mobilde 61 otomatik test vardır. GitHub Actions her değişiklikte testleri, kod denetimini ve web paketlerinin güvenlik taramasını çalıştırır.
 
 ## Başlangıç
 
