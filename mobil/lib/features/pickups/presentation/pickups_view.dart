@@ -87,7 +87,8 @@ class _PickupsViewState extends State<PickupsView> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
               children: [
                 Text(
-                  'Aracınızı sizin yerinize alabilecek kişiler. Görevli, teslim ederken kimlik kontrolü yapar.',
+                  'Aracınızı sizin yerinize alabilecek kişiler. Rezervasyonla veya abonelikle giren aracınız için geçerlidir; '
+                  'görevli, teslim ederken kimlik kontrolü yapar.',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 16),

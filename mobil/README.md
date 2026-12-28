@@ -9,7 +9,7 @@ Park Yönetim Sistemi'nin müşteri uygulaması (Flutter, iOS ve Android). Arka 
 - **Rezervasyon:** tarih, süre, araç ve yerleşim planından park yeri seçimi; yer 5 dakikalığına ayrılır, varsa kampanya indirimi düşülmüş tahmini ücret gösterilir ve geri sayımla onaylanır. Vazgeçilirse yer hemen bırakılır.
 - **Rezervasyonlarım:** duruma göre filtre, girişte gösterilecek QR kod, süre uzatma (çakışmada mümkün olan en uzun süre önerilir) ve iptal.
 - **Araçlarım:** plaka kurallarına göre denetim, listeden marka, model ve renk seçimi.
-- **Teslim yetkilileri:** aracı teslim alabilecek kişiler.
+- **Teslim yetkilileri:** rezervasyonla veya abonelikle giren aracı teslim alabilecek kişiler.
 - **Abonelikler ve bildirimler.** Açık ve koyu tema.
 
 Henüz yok: anlık (push) bildirim. Android sürümü henüz denenmedi. Gerçek ödeme alınmaz.
@@ -33,6 +33,12 @@ Sunucu adresi varsayılan olarak iOS simülatöründe `http://127.0.0.1:8000`, A
 
 ```bash
 flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000
+```
+
+Yayın sürümü yalnızca `https` adresiyle çalışır; adres verilmezse uygulama uyarı gösterir ve hiçbir istek göndermez:
+
+```bash
+flutter build ipa --dart-define=API_BASE_URL=https://ornek.com
 ```
 
 ## Testler

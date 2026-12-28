@@ -10,8 +10,12 @@ typedef TokenReader = Future<String?> Function();
 
 /// Laravel API'ye (`/api/v1`) JSON istekleri gönderir. Hata durumunda [ApiException] fırlatır.
 class ApiClient {
-  ApiClient({required this.baseUrl, required this._readToken, http.Client? client})
-      : _client = client ?? http.Client();
+  ApiClient({
+    required this.baseUrl,
+    required this._readToken,
+    http.Client? client,
+    this.timeout = const Duration(seconds: 20),
+  }) : _client = client ?? http.Client();
 
   final String baseUrl;
   final TokenReader _readToken;
@@ -20,7 +24,7 @@ class ApiClient {
   /// Kimlik doğrulamalı bir istek 401 dönerse çağrılır (oturum düşmüş veya iptal edilmiş).
   void Function()? onUnauthorized;
 
-  static const Duration _timeout = Duration(seconds: 20);
+  final Duration timeout;
 
   Future<Map<String, dynamic>> get(String path, {Map<String, String>? query}) => _send('GET', path, query: query);
 
@@ -39,9 +43,9 @@ class ApiClient {
     bool authenticated = true,
     String? token,
   }) async {
-    final uri = Uri.parse('$baseUrl/api/v1$path').replace(
-      queryParameters: query == null || query.isEmpty ? null : query,
-    );
+    final uri = Uri.parse(
+      '$baseUrl/api/v1$path',
+    ).replace(queryParameters: query == null || query.isEmpty ? null : query);
 
     final bearer = token ?? (authenticated ? await _readToken() : null);
 
@@ -60,17 +64,18 @@ class ApiClient {
     final http.Response response;
 
     try {
-      final streamed = await _client.send(request).timeout(_timeout);
-      response = await http.Response.fromStream(streamed);
+      // Süre sınırı yanıtın tamamı içindir: gövde yarıda kesilirse ekran sonsuza dek beklemez.
+      response = await _client.send(request).then(http.Response.fromStream).timeout(timeout);
     } on TimeoutException {
       throw ApiException.network();
-    } on SocketException {
+    } on IOException {
+      // Bağlantı yok, sertifika geçersiz (HandshakeException) veya bağlantı yarıda koptu.
       throw ApiException.network();
     } on http.ClientException {
       throw ApiException.network();
     }
 
-    final text = utf8.decode(response.bodyBytes);
+    final text = utf8.decode(response.bodyBytes, allowMalformed: true);
     Object? decoded;
 
     if (text.isNotEmpty) {
