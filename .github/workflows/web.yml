@@ -1,13 +1,21 @@
-name: Testler
+name: Web testleri
 
 on:
   push:
     branches: [main]
+    paths: ['web/**', '.github/workflows/web.yml']
   pull_request:
+    paths: ['web/**', '.github/workflows/web.yml']
+
+permissions:
+  contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
 
     services:
       mysql:
@@ -55,6 +63,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: web/package-lock.json
 
       - name: Ön yüz paketlerini kur ve derle
         run: |

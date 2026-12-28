@@ -1,6 +1,6 @@
 # Park Yönetim Mobil
 
-Park Yönetim Sistemi'nin müşteri uygulaması (Flutter, iOS ve Android). Arka uç ve yönetim paneli ayrı depodadır: `park-yonetim`. İkisi aynı REST API'yi (`/api/v1`) kullanır. Portföy projesidir.
+Park Yönetim Sistemi'nin müşteri uygulaması (Flutter, iOS ve Android). Arka uç ve yönetim paneli aynı depodadır: [`web/`](../web). İkisi aynı REST API'yi (`/api/v1`) kullanır. Portföy projesidir.
 
 ## Özellikler
 
@@ -22,7 +22,7 @@ Uygulama yalnızca müşteri hesapları içindir; personel ve yöneticiler web p
 
 ## Çalıştırma
 
-Önce arka ucu (`park-yonetim`) `php artisan serve` ile başlatın, sonra:
+Önce `web/` klasöründe arka ucu `php artisan serve` ile başlatın, sonra bu klasörde:
 
 ```bash
 flutter pub get
@@ -56,4 +56,4 @@ flutter test
 
 ## Lisans
 
-Tüm hakları saklıdır. Kod yalnızca incelenmek üzere paylaşılmıştır; izinsiz kullanılamaz, kopyalanamaz ve dağıtılamaz. Ayrıntı: [LICENSE](LICENSE).
+Tüm hakları saklıdır. Kod yalnızca incelenmek üzere paylaşılmıştır; izinsiz kullanılamaz, kopyalanamaz ve dağıtılamaz. Ayrıntı: [LICENSE](../LICENSE).

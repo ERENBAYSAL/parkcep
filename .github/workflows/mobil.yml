@@ -1,9 +1,11 @@
-name: Testler
+name: Mobil testleri
 
 on:
   push:
     branches: [main]
+    paths: ['mobil/**', '.github/workflows/mobil.yml']
   pull_request:
+    paths: ['mobil/**', '.github/workflows/mobil.yml']
 
 permissions:
   contents: read
@@ -11,6 +13,9 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobil
 
     steps:
       - name: Kodu al

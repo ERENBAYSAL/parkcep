@@ -2,7 +2,7 @@
 
 Çok işletmeli otopark yönetim sistemi: Laravel (PHP) + MySQL arka ucu ve tarayıcı tabanlı yönetim paneli (Blade, Tailwind, Alpine.js). Portföy projesidir.
 
-Müşterilerin kullandığı Flutter uygulaması ayrı depodadır: `park_yonetim_mobile`. İkisi aynı REST API'yi (`/api/v1`) kullanır.
+Müşterilerin kullandığı Flutter uygulaması aynı depodadır: [`mobil/`](../mobil). İkisi aynı REST API'yi (`/api/v1`) kullanır.
 
 | Gösterge paneli | Giriş-çıkış |
 |---|---|
@@ -54,7 +54,8 @@ PHP 8.5+, Composer, Node.js 22+, MySQL 8+ (9.x ile denendi).
 ## Kurulum
 
 ```bash
-git clone <repo> park-yonetim && cd park-yonetim
+git clone <depo adresi> park-yonetim
+cd park-yonetim/web
 composer install
 npm install
 cp .env.example .env
@@ -128,4 +129,4 @@ Testler `park_yonetim_test` veritabanında çalışır; ad `_test` ile bitmiyors
 
 ## Lisans
 
-Tüm hakları saklıdır. Kod yalnızca incelenmek üzere paylaşılmıştır; izinsiz kullanılamaz, kopyalanamaz ve dağıtılamaz. Ayrıntı: [LICENSE](LICENSE).
+Tüm hakları saklıdır. Kod yalnızca incelenmek üzere paylaşılmıştır; izinsiz kullanılamaz, kopyalanamaz ve dağıtılamaz. Ayrıntı: [LICENSE](../LICENSE).
