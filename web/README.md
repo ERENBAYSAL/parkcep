@@ -1,58 +1,126 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Park Yönetim Sistemi
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Çok işletmeli otopark yönetim sistemi: Laravel (PHP) + MySQL arka ucu ve tarayıcı tabanlı yönetim paneli (Blade, Tailwind, Alpine.js). Portföy projesidir.
 
-## About Laravel
+Müşterilerin kullandığı Flutter uygulaması ayrı depodadır: `park_yonetim_mobile`. İkisi aynı REST API'yi (`/api/v1`) kullanır.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| Gösterge paneli | Giriş-çıkış |
+|---|---|
+| ![Gösterge paneli](docs/screenshots/01-gosterge.jpg) | ![Giriş-çıkış](docs/screenshots/03-giris-cikis.jpg) |
+| **Park yeri planı** | **Kampanyalar** |
+| ![Park yeri planı](docs/screenshots/02-otopark-plani.jpg) | ![Kampanyalar](docs/screenshots/04-kampanyalar.jpg) |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Görüntülerdeki kişi, plaka ve tutarlar örnek veridir.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Roller
 
-## Learning Laravel
+| Rol | Kapsam |
+|---|---|
+| **Platform yöneticisi** | Yalnızca işletme hesapları: işletme başvurularını inceler (onay, gerekçeli ret, telefon doğrulama), işletme açar/kapatır, işletme yöneticilerinin erişimini düzeltir (2FA sıfırlama, aktivasyon kodu). İşletme verisine erişemez. |
+| **İşletme yöneticisi** | Kendi işletmesindeki her şey: otoparklar, park yeri planı, tarifeler, kampanyalar, abonelikler, kapanışlar ve çalışma saatleri, personel ve izinleri, raporlar, düzeltmeler, iadeler, denetim kayıtları. |
+| **Personel** | Atandığı otoparklarda ve verilen izinler kapsamında: araç giriş-çıkış, QR doğrulama, ödeme kaydı, park yeri düzenleme, gelir raporu. |
+| **Müşteri** | Kendi araçları, rezervasyonları, abonelikleri ve bildirimleri (mobil uygulama için; web panele giremez). |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Özellikler
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- **Çok işletmeli yapı:** işletmeler birbirinin verisine erişemez (sorgu kapsamı, servisler ve testlerle). Başka işletmenin kaydı `404` döner.
+- **Güvenlik:** yöneticiler için zorunlu iki aşamalı doğrulama (TOTP + kurtarma kodları), süreli ve tek kullanımlık bağlantılar, giriş sınırlama, parola değişince diğer oturumların kapanması, değiştirilemez denetim kaydı (yöneticiye açık bir ekranla), içerik güvenlik politikası (CSP) ve diğer güvenlik başlıkları.
+- **Otopark ve park yeri planı:** benzersiz kodlu yerler, görsel yerleşim planı, kapasite ve doluluk, haftalık çalışma saatleri, geçici kapanışlar (mevcut rezervasyonları sessizce iptal etmeden).
+- **Rezervasyon:** geçici kilit, çakışma ve eşzamanlılık koruması, esnek veya sabit süre, QR kod, iptal sınırı, süre uzatma, gelmeme (no-show).
+- **Giriş masası:** plaka yazılınca abonelik veya rezervasyon kendiliğinden bulunur; QR kod kamerayla okutulur, müşteri kodu gösteremiyorsa kimlik kontrolüyle giriş yapılır ve denetim kaydına düşer.
+- **Giriş-çıkış ve ücretlendirme:** tek merkezi ücret hesaplayıcı (kuruş hassasiyeti, 24 saatlik dönem başına günlük üst limit, ücretsiz süre), değiştirilemez tarife sürümleri, ücret kilitleme, ödeme kayıtları, ödeme olmadan çıkış engeli.
+- **Kampanyalar:** otoparka, güne ve en az kalış süresine göre yüzde veya tutar indirimi. Koşullar araç girerken sabitlenir; birden fazla kampanya uyarsa müşterinin yararına olan uygulanır.
+- **Abonelikler:** günlük/haftalık/aylık, genel kullanım veya sabit yer; iptalde otoparkın **iade kuralına** göre (iade yok / sabit oran / kullanılmayan süre oranı) iade kaydı ve "iade yapıldı" işaretleme.
+- **Tamamlanmış işlem düzeltme:** asıl kayıt hiç değişmez; gerekçeli düzeltme kaydı (saat, ücret, ödeme yöntemi) ve işaretli para defteri satırları gelir raporuna yansır.
+- **Raporlar:** altı rapor, filtreler, Excel (`.xlsx`), CSV ve PDF dışa aktarma.
+- **Bildirimler:** uygulama içi bildirim merkezi ve kategori bazında kapatılabilen e-posta bildirimleri.
+- **Araç teslim güvenliği:** müşterinin tanımladığı teslim yetkilileri çıkışta personele gösterilir; girişte 6 haneli teslim kodu verilir ve çıkışta sorulur; giriş-çıkış için fiş.
+- **İşletme başvurusu:** işletmeler kendileri kaydolur; platform yöneticisi inceleyip onaylar.
+- **Geri bildirim:** işletme, personel ve müşteriden platform yöneticisine destek kayıtları.
+- **Yedekleme:** `park:backup` ve `park:restore` komutları.
+- **Web paneli:** Blade + Tailwind + Alpine.js, açık/koyu tema.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Henüz yok / bilinen eksikler
 
-## Agentic Development
+- Mobil uygulama yalnızca müşteriler içindir; personel web panelini kullanır.
+- Ayrı bir **API dokümanı dosyası** yok; rota listesi için `php artisan route:list --path=api/v1`, her rotanın yetki kararı için `tests/Feature/Roles/RoleMatrixTest.php` (yeni rota eklenirse bu matris testi düşer).
+- Gerçek ödeme, POS veya banka entegrasyonu yoktur; "kart" yalnızca kartla tahsilatın kaydıdır. İadeler de yalnızca kayıttır.
+- Push bildirimi yoktur. E-postalar varsayılan olarak gönderilmez, `storage/logs/laravel.log` dosyasına yazılır (`MAIL_MAILER=log`).
+- Bazı API hata mesajları sunucuda ASCII yazılmıştır; web paneli hata `code` alanına göre Türkçe metin gösterir.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Gereksinimler
+
+PHP 8.5+, Composer, Node.js 22+, MySQL 8+ (9.x ile denendi).
+
+## Kurulum
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone <repo> park-yonetim && cd park-yonetim
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+MySQL'de veritabanlarını ve kısıtlı bir kullanıcıyı oluşturun (parolayı kendiniz seçin; kök kullanıcıyı uygulamada kullanmayın):
 
-## Contributing
+```sql
+CREATE DATABASE park_yonetim CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE park_yonetim_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'park_app'@'localhost' IDENTIFIED BY '<güçlü-parola>';
+GRANT ALL PRIVILEGES ON park_yonetim.* TO 'park_app'@'localhost';
+GRANT ALL PRIVILEGES ON park_yonetim_test.* TO 'park_app'@'localhost';
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+`.env` içinde `DB_PASSWORD` değerini girin, sonra:
 
-## Code of Conduct
+```bash
+php artisan migrate
+php artisan park:create-platform-admin ben@ornek.com --name="Adınız"   # parola gizli sorulur
+npm run build
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+İsteğe bağlı örnek veri (yalnızca geliştirme ortamı; bir kez çalışır) ve demo hesaplar (hepsinin parolasını komut sırasında siz belirlersiniz):
 
-## Security Vulnerabilities
+```bash
+php artisan park:seed-demo
+php artisan park:demo-accounts
+php artisan park:demo-applications   # platform yöneticisinin inceleyeceği örnek başvurular
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Docker ile tek komutla çalıştırmak için: [docs/DOCKER.md](docs/DOCKER.md). Veritabanı şeması: [docs/DATABASE.md](docs/DATABASE.md).
 
-## License
+## Çalıştırma
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php artisan serve          # http://localhost:8000
+php artisan schedule:work  # rezervasyon hatırlatmaları, gelmeme (no-show) ve abonelik bildirimleri
+```
+
+Canlıda `schedule:work` yerine sunucu cron'u kullanın: `* * * * * cd /yol/park-yonetim && php artisan schedule:run >> /dev/null 2>&1`
+
+Tarayıcıdan **`http://localhost:8000`** adresini kullanın (oturum çerezleri `localhost` ve `127.0.0.1` için tanımlıdır). Arayüzü canlı yenilemek için `npm run dev`.
+
+İlk girişte yöneticiler iki aşamalı doğrulamayı kurar (authenticator uygulaması). Telefon kaybında platform yöneticisi işletme yöneticisini web panelinden sıfırlar; platform yöneticisi için `php artisan park:reset-two-factor e-posta`.
+
+## Testler
+
+```bash
+php artisan test
+npm run test:js
+```
+
+Testler `park_yonetim_test` veritabanında çalışır; ad `_test` ile bitmiyorsa testler başlamadan durur. Kapsam: iş kuralları, rol × uç nokta yetki matrisi (13 rolle her rota), uçtan uca rol senaryoları, raporlar ve dışa aktarma, web sayfaları.
+
+## Mimari
+
+- **Katmanlar:** HTTP (controller, resource) → servis (iş kuralları) → model. Kritik kurallar tek yerde: `ReservationService`, `ParkingSessionService`, `PaymentService`, `SubscriptionService`, `SubscriptionRefundService`, `SessionCorrectionService`, `WorkingHoursService`, `Pricing\FeeCalculator`, `OccupancyService`.
+- **Web ve mobil aynı API'yi kullanır** (`/api/v1`); web paneli ayrı iş mantığı içermez.
+- **İşletme izolasyonu:** işletmeye bağlı modellerde global kapsam (`TenantScope`) ve oluşturma koruması; kapsam dışı kayıtlar `404`.
+- **Eşzamanlılık:** rezervasyon, uzatma ve giriş işlemleri satır kilitleriyle (sabit kilit sırası) ve veritabanı benzersiz indeksleriyle korunur.
+- **Para:** her yerde tam sayı kuruş. **Zaman:** veritabanında ve API'de UTC; Türkiye saati arayüzde ve çalışma saatlerinde.
+- **Değiştirilemez kayıtlar:** tarife sürümleri, denetim, düzeltme ve para defteri kayıtları; park işlemleri, ödemeler, abonelikler ve kapanışlar silinmez.
+
+## Lisans
+
+Tüm hakları saklıdır. Kod yalnızca incelenmek üzere paylaşılmıştır; izinsiz kullanılamaz, kopyalanamaz ve dağıtılamaz. Ayrıntı: [LICENSE](LICENSE).
