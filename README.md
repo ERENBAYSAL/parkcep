@@ -1,6 +1,6 @@
-# Park Yönetim Sistemi
+# ParkCep
 
-Otopark işletmeleri için web paneli ve müşterileri için mobil uygulama. İşletme otoparkını, park yerlerini, tarifelerini ve personelini webden yönetir; müşteri telefondan yer seçip rezervasyon yapar ve girişte QR kodunu gösterir. Portföy projesidir.
+**Otopark yönetim sistemi.** Otopark işletmeleri için web paneli ve müşterileri için mobil uygulama. İşletme otoparkını, park yerlerini, tarifelerini ve personelini webden yönetir; müşteri telefondan yer seçip rezervasyon yapar ve girişte QR kodunu gösterir. Portföy projesidir.
 
 | Klasör | İçerik | Teknolojiler |
 |---|---|---|

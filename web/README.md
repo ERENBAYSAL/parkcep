@@ -1,6 +1,6 @@
-# Park Yönetim Sistemi
+# ParkCep Web
 
-Çok işletmeli otopark yönetim sistemi: Laravel (PHP) + MySQL arka ucu ve tarayıcı tabanlı yönetim paneli (Blade, Tailwind, Alpine.js). Portföy projesidir.
+ParkCep, çok işletmeli bir otopark yönetim sistemidir: Laravel (PHP) + MySQL arka ucu ve tarayıcı tabanlı yönetim paneli (Blade, Tailwind, Alpine.js). Portföy projesidir.
 
 Müşterilerin kullandığı Flutter uygulaması aynı depodadır: [`mobil/`](../mobil). İkisi aynı REST API'yi (`/api/v1`) kullanır.
 
