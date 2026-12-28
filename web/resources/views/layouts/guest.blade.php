@@ -17,13 +17,13 @@
             <img src="{{ asset('images/login-photo.jpg') }}" alt="" class="auth-scene">
 
             <div class="auth-brand">
-                <span><x-brand class="h-16 w-16" /></span>
-                <span class="font-display px-5 text-xl font-semibold">{{ config('app.name') }} Paneli</span>
+                <span><x-brand class="h-14 w-14" /></span>
+                <span class="font-display text-2xl font-semibold">{{ config('app.name') }} Paneli</span>
             </div>
 
             <div class="auth-copy">
-                <p class="font-display text-4xl font-semibold leading-tight text-balance">Otopark işletmeleri için kurumsal yönetim platformu</p>
-                <p class="mt-3 max-w-xl text-lg leading-snug">Doluluk, giriş-çıkış, rezervasyon, abonelik ve tahsilat süreçlerinizi tek merkezden, güvenle yönetin.</p>
+                <p class="font-display text-5xl font-bold leading-none text-balance xl:text-6xl">Otopark işletmeleri için kurumsal yönetim platformu</p>
+                <p class="mt-5 max-w-xl text-lg leading-snug">Doluluk, giriş-çıkış, rezervasyon, abonelik ve tahsilat süreçlerinizi tek merkezden, güvenle yönetin.</p>
             </div>
         </section>
 

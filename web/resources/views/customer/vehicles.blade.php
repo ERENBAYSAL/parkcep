@@ -7,7 +7,6 @@
     <div x-data="customerVehicles()" class="mx-auto max-w-5xl">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <p class="max-w-2xl text-sm text-slate-500 dark:text-slate-400">Rezervasyon ve aboneliklerde kullanacağınız araçlar. Plaka sonradan değiştirilemez; marka, model ve renk değiştirilebilir.</p>
-            <button type="button" class="btn btn-primary" @click="openForm()"><x-icon name="plus" size="h-4 w-4" /> Araç ekle</button>
         </div>
 
         <div x-show="notice" x-cloak class="alert-success mt-4 flex items-center justify-between gap-3">
@@ -16,34 +15,36 @@
         </div>
         <div x-show="error" x-cloak class="alert-error mt-4" role="alert" x-text="error"></div>
 
-        <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="mt-6 grid gap-5 sm:grid-cols-2">
             <template x-for="v in vehicles" :key="v.id">
-                <section class="card flex flex-col p-5">
-                    <div class="flex items-start justify-between gap-3">
-                        <span class="stat-icon stat-blue"><x-icon name="car" /></span>
-                        <div class="flex gap-3 text-sm">
-                            <button type="button" class="link" @click="openForm(v)">Düzenle</button>
-                            <button type="button" class="font-semibold text-rose-600 hover:underline dark:text-rose-400" @click="askRemove(v)">Sil</button>
+                <section class="stage p-5">
+                    <div class="garage-bay"><x-car x-bind:style="'--car:' + paint(v.color)" /></div>
+                    <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+                        <p class="min-w-0"><span class="plate plate-lg" x-text="plate(v.plate)"></span><span class="mt-1.5 block text-chalk" x-text="line(v) || 'Marka / model / renk girilmemiş'"></span></p>
+                        <div class="flex gap-2">
+                            <button type="button" class="stage-btn" @click="openForm(v)">Düzenle</button>
+                            <button type="button" class="stage-btn" @click="askRemove(v)">Sil</button>
                         </div>
                     </div>
-                    <p class="mt-4"><span class="plate plate-lg" x-text="plate(v.plate)"></span></p>
-                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400" x-text="line(v) || 'Marka / model / renk girilmemiş'"></p>
                 </section>
             </template>
-        </div>
 
-        <div x-show="!loading && !error && vehicles.length === 0" x-cloak class="card mt-5">
-            <x-empty-state text="Henüz araç eklemediniz." />
+            <button type="button" class="empty-bay" x-show="!loading && !error" x-cloak @click="openForm()">
+                <x-icon name="plus" size="h-9 w-9" />
+                <span class="font-display text-2xl font-semibold">Araç ekle</span>
+                <span x-show="vehicles.length === 0" class="text-sm">Henüz araç eklemediniz.</span>
+            </button>
         </div>
 
         {{-- Ekle / düzenle --}}
-        <x-modal show="formOpen" title="Araç bilgileri" close="formOpen = false">
+        <x-modal show="formOpen" title="Araç bilgileri" max="max-w-xl" close="formOpen = false">
             <form @submit.prevent="save()" class="mt-4 space-y-4">
                 <div x-show="formError" x-cloak class="alert-error" role="alert" x-text="formError"></div>
 
                 <div>
                     <label for="v-plate" class="label">Plaka</label>
-                    <input id="v-plate" type="text" x-plate x-model="form.plate" :disabled="form.id !== null" maxlength="12" autocomplete="off" placeholder="34 ABC 123" class="input font-mono uppercase" :class="err('plate') && 'input-error'">
+                    <div class="plate-box" :class="err('plate') && 'is-error'"><span aria-hidden="true">TR</span><input id="v-plate" type="text" x-plate x-model="form.plate" :disabled="form.id !== null" maxlength="12" autocomplete="off" placeholder="34 ABC 123" class="uppercase"></div>
+                    <p class="mt-1.5 text-sm text-slate-500 dark:text-slate-400" x-show="form.id === null && form.plate && !err('plate')" x-text="plateHint(form.plate)"></p>
                     <p class="field-error" x-show="err('plate')" x-text="err('plate')"></p>
                 </div>
 

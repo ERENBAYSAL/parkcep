@@ -9,133 +9,101 @@
         </div>
     @endif
 
-    <section class="hero-band has-photo p-6 sm:p-8" style="--hero-photo: url('{{ asset('images/garage.jpg') }}')">
-        <div x-data="liveClock()" class="relative z-10 flex flex-wrap items-end justify-between gap-6">
-            <div>
-                <h2 class="text-3xl font-semibold sm:text-4xl"><span x-text="greeting()"></span>, {{ $first }}</h2>
-                <p class="mt-2 text-sm text-slate-300">Araçlarınızı, rezervasyonlarınızı ve aboneliklerinizi buradan yönetin.</p>
+    {{-- Şu anki veya sıradaki park; yoksa boş yer ve davet. --}}
+    <section class="stage p-6 sm:p-9">
+        <div class="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
+            <div class="min-w-0" x-data="liveClock()">
+                <p class="text-lg text-chalk"><span x-text="greeting()"></span>, {{ $first }}</p>
 
-                <div class="mt-5 flex flex-wrap gap-2">
-                    <a href="{{ route('customer.reservations.new') }}" class="hero-action"><x-icon name="plus" size="h-4 w-4" /> Yeni rezervasyon</a>
-                    <a href="{{ route('customer.vehicles') }}" class="hero-action"><x-icon name="car" size="h-4 w-4" /> Araçlarım</a>
-                    <a href="{{ route('customer.subscriptions') }}" class="hero-action"><x-icon name="ticket" size="h-4 w-4" /> Aboneliklerim</a>
-                    <a href="{{ route('notifications.index') }}" class="hero-action"><x-icon name="bell" size="h-4 w-4" /> Bildirimler</a>
+                <template x-if="current">
+                    <div>
+                        <p class="mt-5 text-chalk" x-text="current.status === 'in_progress' ? 'Şu an park halinde' : 'Sıradaki rezervasyonunuz'"></p>
+                        <p class="stage-code" x-text="current.parking_spot ? current.parking_spot.code : ''"></p>
+                        <p class="font-display text-2xl font-semibold text-paint" x-text="timeLeft(current)"></p>
+                        <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+                            <span class="plate plate-lg" x-text="plate(current.vehicle.plate)"></span>
+                            <span><b class="font-display text-xl font-semibold" x-text="current.parking_lot ? current.parking_lot.name : ''"></b><span class="block text-sm text-chalk" x-text="when(current.starts_at) + ' – ' + clock(current.ends_at)"></span></span>
+                        </div>
+                    </div>
+                </template>
+
+                <template x-if="!loading && !current">
+                    <div>
+                        <p class="mt-5 font-display text-5xl font-bold leading-none sm:text-6xl">Yeriniz sizi beklesin.</p>
+                        <p class="mt-4 max-w-md text-chalk">Otoparkı, saati ve yerinizi şimdi seçin; gittiğinizde yeriniz hazır olsun.</p>
+                    </div>
+                </template>
+
+                <div class="mt-7 flex flex-wrap gap-2.5">
+                    <a href="{{ route('customer.reservations.new') }}" class="stage-action"><x-icon name="plus" size="h-5 w-5" /> Yeni rezervasyon</a>
+                    <a href="{{ route('customer.reservations') }}" class="stage-action"><x-icon name="calendar" size="h-5 w-5" /> Rezervasyonlarım</a>
                 </div>
             </div>
 
-            <div class="text-left sm:text-right">
-                <p class="clock-time"><span x-text="time()"></span><span class="clock-sec" x-text="':' + seconds()"></span></p>
-                <p class="clock-date" x-text="date()"></p>
+            <div class="stage-bay" :class="current && 'is-taken'">
+                <template x-if="current"><x-car class="car-arrives" x-bind:style="'--car:' + paint(current.vehicle.color)" /></template>
+                <span x-show="!current" class="font-display text-8xl font-bold text-paint/30" aria-hidden="true">P</span>
             </div>
         </div>
     </section>
 
     <div x-show="error" x-cloak class="alert-error" role="alert" x-text="error"></div>
 
-    <div class="stat-strip">
-        <section class="stat-card">
-            <div class="stat-head">
-                <span class="stat-label">Kayıtlı araç</span>
-                <span class="stat-icon"><x-icon name="car" /></span>
-            </div>
-            <p class="stat-value" x-count="loading ? null : vehicles.length"></p>
-            <p class="stat-note">Hesabınızdaki araçlar</p>
-        </section>
-
-        <section class="stat-card">
-            <div class="stat-head">
-                <span class="stat-label">Yaklaşan rezervasyon</span>
-                <span class="stat-icon"><x-icon name="calendar" /></span>
-            </div>
-            <p class="stat-value" x-count="loading ? null : upcoming.length"></p>
-            <p class="stat-note">Onaylı ve henüz bitmemiş</p>
-        </section>
-
-        <section class="stat-card">
-            <div class="stat-head">
-                <span class="stat-label">Aktif abonelik</span>
-                <span class="stat-icon"><x-icon name="ticket" /></span>
-            </div>
-            <p class="stat-value" x-count="loading ? null : subscriptionTotal"></p>
-            <p class="stat-note">Şu an geçerli</p>
-        </section>
-
-        <section class="stat-card">
-            <div class="stat-head">
-                <span class="stat-label">Şu an park halinde</span>
-                <span class="stat-icon"><x-icon name="parking" /></span>
-            </div>
-            <p class="stat-value" x-count="loading ? null : inside.length"></p>
-            <p class="stat-note">Rezervasyonla içeride</p>
-        </section>
-    </div>
-
-    <div class="grid gap-4 lg:grid-cols-3">
-        <section class="card overflow-hidden lg:col-span-2">
-            <div class="flex items-center justify-between px-5 py-4">
+    <div class="grid items-start gap-6 lg:grid-cols-3">
+        <section class="lg:col-span-2">
+            <div class="flex items-baseline justify-between px-1">
                 <h2 class="font-semibold">Yaklaşan rezervasyonlarım</h2>
-                <a href="{{ route('customer.reservations') }}" class="link text-sm">Tümü</a>
+                <a href="{{ route('customer.reservations') }}" class="link">Tümü</a>
             </div>
 
-            <div class="overflow-x-auto">
-                <table class="min-w-full text-sm">
-                    <thead class="bg-slate-50 text-left text-xs text-slate-500 dark:bg-slate-900/60 dark:text-slate-400">
-                        <tr>
-                            <th scope="col" class="px-5 py-2.5 font-medium">Zaman</th>
-                            <th scope="col" class="px-5 py-2.5 font-medium">Plaka</th>
-                            <th scope="col" class="px-5 py-2.5 font-medium">Otopark / Yer</th>
-                            <th scope="col" class="px-5 py-2.5 font-medium">Durum</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                        <template x-for="r in upcoming" :key="r.id">
-                            <tr>
-                                <td class="whitespace-nowrap px-5 py-3 font-medium" x-text="when(r.starts_at) + ' – ' + clock(r.ends_at)"></td>
-                                <td class="whitespace-nowrap px-5 py-3"><span class="plate" x-text="plate(r.vehicle.plate)"></span></td>
-                                <td class="px-5 py-3 text-slate-500 dark:text-slate-400" x-text="(r.parking_lot ? r.parking_lot.name : '') + (r.parking_spot ? ' · ' + r.parking_spot.code : '')"></td>
-                                <td class="px-5 py-3"><span class="badge" :class="statusOf(r.status).cls" x-text="statusOf(r.status).label"></span></td>
-                            </tr>
-                        </template>
-                        <template x-if="!loading && upcoming.length === 0">
-                            <tr><td colspan="4"><x-empty-state text="Yaklaşan rezervasyonunuz yok." /></td></tr>
-                        </template>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        <section class="card p-5">
-            <div class="flex items-center justify-between">
-                <h2 class="font-semibold">Araçlarım</h2>
-                <a href="{{ route('customer.vehicles') }}" class="link text-sm">Yönet</a>
-            </div>
-
-            <ul class="mt-4 divide-y divide-slate-100 dark:divide-slate-800">
-                <template x-for="v in vehicles" :key="v.id">
-                    <li class="py-2.5">
-                        <p><span class="plate" x-text="plate(v.plate)"></span></p>
-                        <p class="text-xs text-slate-500 dark:text-slate-400" x-text="vehicleLine(v) || 'Marka / model girilmemiş'"></p>
-                    </li>
+            <div class="mt-3 grid gap-3">
+                <template x-for="r in upcoming.slice(0, 4)" :key="r.id">
+                    <a href="{{ route('customer.reservations') }}" class="stub card-hover">
+                        <span class="stub-date"><b x-text="day(r.starts_at)"></b><span x-text="month(r.starts_at)"></span></span>
+                        <span class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-3 px-5 py-4">
+                            <span class="min-w-0">
+                                <b class="block font-display text-xl font-semibold" x-text="r.parking_lot ? r.parking_lot.name : ''"></b>
+                                <span class="text-slate-500 dark:text-slate-400" x-text="clock(r.starts_at) + ' – ' + clock(r.ends_at) + (r.parking_spot ? ', yer ' + r.parking_spot.code : '')"></span>
+                            </span>
+                            <span class="flex items-center gap-3"><span class="plate" x-text="plate(r.vehicle.plate)"></span><span class="badge" :class="statusOf(r.status).cls" x-text="statusOf(r.status).label"></span></span>
+                        </span>
+                    </a>
                 </template>
-            </ul>
-
-            <p x-show="!loading && vehicles.length === 0" x-cloak class="mt-4 text-sm text-slate-500 dark:text-slate-400">Henüz araç eklemediniz. <a href="{{ route('customer.vehicles') }}" class="link">Araç ekleyin</a>.</p>
+                <div x-show="!loading && upcoming.length === 0" x-cloak class="card"><x-empty-state text="Yaklaşan rezervasyonunuz yok." :small="true" /></div>
+            </div>
         </section>
-    </div>
 
-    <section class="card p-5" x-show="subscriptions.length > 0" x-cloak>
-        <div class="flex items-center justify-between">
-            <h2 class="font-semibold">Aktif aboneliklerim</h2>
-            <a href="{{ route('customer.subscriptions') }}" class="link text-sm">Tümü</a>
+        <div class="space-y-6">
+            <section>
+                <div class="flex items-baseline justify-between px-1">
+                    <h2 class="font-semibold">Araçlarım</h2>
+                    <a href="{{ route('customer.vehicles') }}" class="link">Yönet</a>
+                </div>
+                <div class="card mt-3 divide-y divide-slate-100 px-5 dark:divide-slate-800">
+                    <template x-for="v in vehicles" :key="v.id">
+                        <div class="flex items-center gap-4 py-3.5">
+                            <x-car class="h-16 w-auto shrink-0" x-bind:style="'--car:' + paint(v.color)" />
+                            <span class="min-w-0"><span class="plate" x-text="plate(v.plate)"></span><span class="mt-1 block truncate text-sm text-slate-500 dark:text-slate-400" x-text="vehicleLine(v) || 'Marka / model girilmemiş'"></span></span>
+                        </div>
+                    </template>
+                    <p x-show="!loading && vehicles.length === 0" x-cloak class="py-5 text-sm text-slate-500 dark:text-slate-400">Henüz araç eklemediniz. <a href="{{ route('customer.vehicles') }}" class="link">Araç ekleyin</a>.</p>
+                </div>
+            </section>
+
+            <section x-show="subscriptions.length > 0" x-cloak>
+                <div class="flex items-baseline justify-between px-1">
+                    <h2 class="font-semibold">Aktif aboneliklerim</h2>
+                    <a href="{{ route('customer.subscriptions') }}" class="link">Tümü</a>
+                </div>
+                <div class="card mt-3 divide-y divide-slate-100 px-5 dark:divide-slate-800">
+                    <template x-for="s in subscriptions" :key="s.id">
+                        <div class="py-3.5">
+                            <p class="font-display text-lg font-semibold" x-text="s.parking_lot ? s.parking_lot.name : ''"></p>
+                            <p class="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-500 dark:text-slate-400"><span class="plate" x-text="plate(s.plate)"></span> <span x-text="periodLabel(s.period) + ', bitiş ' + when(s.ends_at)"></span></p>
+                        </div>
+                    </template>
+                </div>
+            </section>
         </div>
-
-        <ul class="mt-3 divide-y divide-slate-100 dark:divide-slate-800">
-            <template x-for="s in subscriptions" :key="s.id">
-                <li class="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
-                    <span><span class="plate" x-text="plate(s.plate)"></span> · <span x-text="s.parking_lot ? s.parking_lot.name : ''"></span></span>
-                    <span class="text-xs text-slate-500 dark:text-slate-400" x-text="periodLabel(s.period) + ' · bitiş ' + when(s.ends_at)"></span>
-                </li>
-            </template>
-        </ul>
-    </section>
+    </div>
 </div>

@@ -1,6 +1,7 @@
 import QRCode from 'qrcode';
 import { api } from './api.js';
-import { clock, dateTime, formatPlate } from './format.js';
+import { carPaint } from './car.js';
+import { clock, dateTime, dayOf, formatPlate, monthOf } from './format.js';
 
 const IST = 'Europe/Istanbul';
 
@@ -83,6 +84,9 @@ export function customerReservations() {
         qr: { open: false, row: null, image: '' },
         ext: { open: false, row: null, extra: 30, busy: false, error: '', max: null },
         cancel: { open: false, row: null, reason: '', busy: false, error: '' },
+
+        day: dayOf,
+        month: monthOf,
 
         async init() {
             await this.load();
@@ -239,12 +243,15 @@ export function newReservation() {
         holdBusy: false,
         holdError: '',
         remaining: 0,
+        holdSeconds: 0,
         timer: null,
 
         confirmBusy: false,
         confirmError: '',
         done: null,
         qrImage: '',
+
+        paint: carPaint,
 
         async init() {
             const rounded = new Date(Date.now() + 20 * 60 * 1000);
@@ -478,7 +485,13 @@ export function newReservation() {
             };
 
             tick();
+            this.holdSeconds = this.remaining;
             this.timer = setInterval(tick, 1000);
+        },
+
+        /** Yerin ayrıldığı sürenin kalan yüzdesi (süre halkası için). */
+        remainingPercent() {
+            return this.holdSeconds ? Math.min(100, (this.remaining / this.holdSeconds) * 100) : 0;
         },
 
         remainingText() {

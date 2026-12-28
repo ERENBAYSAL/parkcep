@@ -14,7 +14,7 @@
     <main class="flex min-h-screen flex-col items-center justify-center px-6 py-12 text-center">
         {{-- İnik bariyer --}}
         <svg viewBox="0 0 360 150" class="mb-8 w-full max-w-sm" aria-hidden="true">
-            <rect x="24" y="34" width="46" height="102" rx="6" fill="#0f56b3" />
+            <rect x="24" y="34" width="46" height="102" rx="6" fill="#1456d9" />
             <path d="M39 84V56h9.500a8 8 0 0 1 0 16H39" fill="none" stroke="#fff" stroke-width="6" />
             <rect x="58" y="44" width="290" height="16" rx="3" fill="#ffc72c" />
             <path d="M112 44h26l-10 16h-26zM170 44h26l-10 16h-26zM228 44h26l-10 16h-26zM286 44h26l-10 16h-26z" fill="#1b1f24" />

@@ -6,9 +6,9 @@
 @section('content')
     <div x-data="customerReservations()" class="mx-auto max-w-6xl">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex gap-1">
-                <button type="button" @click="setTab('upcoming')" :class="tab === 'upcoming' ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'" class="rounded-lg px-3 py-1.5 text-sm font-medium">Yaklaşan</button>
-                <button type="button" @click="setTab('past')" :class="tab === 'past' ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'" class="rounded-lg px-3 py-1.5 text-sm font-medium">Geçmiş</button>
+            <div class="flex gap-2">
+                <button type="button" class="chip" :class="tab === 'upcoming' && 'is-on'" :aria-pressed="tab === 'upcoming'" @click="setTab('upcoming')">Yaklaşan</button>
+                <button type="button" class="chip" :class="tab === 'past' && 'is-on'" :aria-pressed="tab === 'past'" @click="setTab('past')">Geçmiş</button>
             </div>
             <a href="{{ route('customer.reservations.new') }}" class="btn btn-primary"><x-icon name="plus" size="h-4 w-4" /> Yeni rezervasyon</a>
         </div>
@@ -19,58 +19,50 @@
         </div>
         <div x-show="error" x-cloak class="alert-error mt-4" role="alert" x-text="error"></div>
 
-        <div class="card mt-4 overflow-hidden">
-            <div class="overflow-x-auto">
-                <table class="min-w-full text-sm">
-                    <thead class="bg-slate-50 text-left text-xs text-slate-500 dark:bg-slate-900/60 dark:text-slate-400">
-                        <tr>
-                            <th scope="col" class="px-5 py-3 font-medium">Zaman</th>
-                            <th scope="col" class="px-5 py-3 font-medium">Plaka</th>
-                            <th scope="col" class="px-5 py-3 font-medium">Otopark / Yer</th>
-                            <th scope="col" class="px-5 py-3 font-medium">Tahmini ücret</th>
-                            <th scope="col" class="px-5 py-3 font-medium">Durum</th>
-                            <th scope="col" class="cell-actions px-5 py-3 text-right font-medium">İşlem</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                        <template x-if="loading">
-                            <tr><td colspan="6" class="px-5 py-8 text-center text-slate-500 dark:text-slate-400">Yükleniyor…</td></tr>
-                        </template>
+        <div class="mt-5 grid gap-3">
+            <div x-show="loading" class="card h-28 animate-pulse"></div>
 
-                        <template x-for="r in rows" :key="r.id">
-                            <tr>
-                                <td class="whitespace-nowrap px-5 py-3 font-medium" x-text="when(r.starts_at) + ' – ' + clock(r.ends_at)"></td>
-                                <td class="whitespace-nowrap px-5 py-3"><span class="plate" x-text="plate(r.vehicle.plate)"></span></td>
-                                <td class="px-5 py-3 text-slate-500 dark:text-slate-400" x-text="(r.parking_lot ? r.parking_lot.name : '') + (r.parking_spot ? ' · ' + r.parking_spot.code : '')"></td>
-                                <td class="whitespace-nowrap px-5 py-3" x-text="r.estimated_fee ? r.estimated_fee.formatted : '—'"></td>
-                                <td class="px-5 py-3"><span class="badge" :class="statusOf(r.status).cls" x-text="statusOf(r.status).label"></span></td>
-                                <td class="cell-actions whitespace-nowrap px-5 py-3 text-right">
-                                    <button type="button" x-show="r.qr_code" x-cloak class="link mr-3 text-sm" @click="openQr(r)">QR kodu</button>
-                                    <button type="button" x-show="canExtend(r)" x-cloak class="link mr-3 text-sm" @click="openExtend(r)">Uzat</button>
-                                    <button type="button" x-show="r.can_cancel" x-cloak class="text-sm font-semibold text-rose-600 hover:underline dark:text-rose-400" @click="openCancel(r)">İptal</button>
-                                </td>
-                            </tr>
-                        </template>
+            <template x-for="r in rows" :key="r.id">
+                <article class="stub" x-show="!loading">
+                    <span class="stub-date" :class="tab === 'past' && 'is-past'"><b x-text="day(r.starts_at)"></b><span x-text="month(r.starts_at)"></span></span>
+                    <div class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-6 gap-y-4 px-5 py-4">
+                        <div class="min-w-0">
+                            <h2 class="font-display text-xl font-semibold" x-text="r.parking_lot ? r.parking_lot.name : ''"></h2>
+                            <p class="text-slate-500 dark:text-slate-400" x-text="when(r.starts_at) + ' – ' + clock(r.ends_at)"></p>
+                            <p class="mt-2 flex flex-wrap items-center gap-2.5">
+                                <span class="plate" x-text="plate(r.vehicle.plate)"></span>
+                                <b x-show="r.parking_spot" x-text="r.parking_spot ? 'Yer ' + r.parking_spot.code : ''"></b>
+                                <span x-show="r.estimated_fee" x-text="r.estimated_fee ? 'Tahmini ' + r.estimated_fee.formatted : ''"></span>
+                                <span class="badge" :class="statusOf(r.status).cls" x-text="statusOf(r.status).label"></span>
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" x-show="r.can_cancel" x-cloak class="btn btn-outline-danger" @click="openCancel(r)">İptal</button>
+                            <button type="button" x-show="canExtend(r)" x-cloak class="btn btn-secondary" @click="openExtend(r)">Uzat</button>
+                            <button type="button" x-show="r.qr_code" x-cloak class="btn btn-primary" @click="openQr(r)">QR kodu</button>
+                        </div>
+                    </div>
+                </article>
+            </template>
 
-                        <template x-if="!loading && !error && rows.length === 0">
-                            <tr><td colspan="6"><x-empty-state text="Bu sekmede rezervasyon yok." /></td></tr>
-                        </template>
-                    </tbody>
-                </table>
-            </div>
+            <div x-show="!loading && !error && rows.length === 0" x-cloak class="card"><x-empty-state text="Bu sekmede rezervasyon yok." /></div>
         </div>
 
         {{-- QR kodu --}}
         <x-modal show="qr.open" title="Giriş QR kodu" close="qr.open = false">
             <template x-if="qr.row">
-                <div class="mt-4 text-center">
-                    <img :src="qr.image" alt="Rezervasyon QR kodu" class="mx-auto h-64 w-64 rounded-lg border border-slate-200">
-                    <p class="mt-3"><span class="plate" x-text="plate(qr.row.vehicle.plate)"></span></p>
-                    <p class="text-xs text-slate-500 dark:text-slate-400" x-text="(qr.row.parking_lot ? qr.row.parking_lot.name : '') + (qr.row.parking_spot ? ' · ' + qr.row.parking_spot.code : '')"></p>
-                    <p class="mt-2 text-xs text-slate-500 dark:text-slate-400" x-text="'Geçerlilik: ' + when(qr.row.qr_valid_from) + ' – ' + (qr.row.qr_valid_until ? when(qr.row.qr_valid_until) : '')"></p>
-                    <p class="mt-3 break-all rounded-lg bg-slate-50 p-2 font-mono text-[11px] text-slate-500 dark:bg-slate-800/60 dark:text-slate-400" x-text="qr.row.qr_code"></p>
-                    <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">Girişte bu kodu görevliye okutun. Kod yalnızca bir kez kullanılabilir.</p>
-                    <button type="button" class="btn btn-secondary mt-4" @click="qr.open = false">Kapat</button>
+                <div class="ticket mt-5">
+                    <div class="ticket-top">
+                        <p class="font-display text-xl font-semibold" x-text="qr.row.parking_lot ? qr.row.parking_lot.name : ''"></p>
+                        <div class="flex items-end justify-between gap-4"><span class="ticket-code" x-text="qr.row.parking_spot ? qr.row.parking_spot.code : ''"></span><span class="plate mb-2" x-text="plate(qr.row.vehicle.plate)"></span></div>
+                    </div>
+                    <div class="ticket-body text-center">
+                        <img :src="qr.image" alt="Rezervasyon QR kodu" class="mx-auto h-60 w-60 rounded-2xl bg-white">
+                        <p class="mt-3 font-display text-xl font-semibold">Girişte bu kodu gösterin</p>
+                        <p class="text-sm text-slate-500 dark:text-slate-400" x-text="'Geçerli: ' + when(qr.row.qr_valid_from) + ' – ' + (qr.row.qr_valid_until ? when(qr.row.qr_valid_until) : '')"></p>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">Kod yalnızca bir kez kullanılabilir.</p>
+                        <p class="mt-3 break-all font-mono text-xs text-slate-500 dark:text-slate-400" x-text="qr.row.qr_code"></p>
+                    </div>
                 </div>
             </template>
         </x-modal>

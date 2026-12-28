@@ -1,4 +1,5 @@
 import { api } from './api.js';
+import { bayStates, streetPaint } from './car.js';
 import { clock, formatPlate, istDate, money, weekday } from './format.js';
 
 const RESERVATION_STATUS = {
@@ -69,24 +70,12 @@ export function businessDashboard() {
             return this.allowed.includes(key);
         },
 
-        get rate() {
-            const o = this.occupancy;
-
-            if (!o || !o.usable) {
-                return null;
-            }
-
-            return Math.round(((o.occupied + o.reserved) / o.usable) * 100);
+        states(lot) {
+            return bayStates(lot);
         },
 
-        pct(key) {
-            const o = this.occupancy;
-
-            return o && o.total ? Math.round((o[key] / o.total) * 100) : 0;
-        },
-
-        lotPct(lot, key) {
-            return lot.total ? Math.round((lot[key] / lot.total) * 100) : 0;
+        paint(index) {
+            return streetPaint(index);
         },
 
         get weekMax() {

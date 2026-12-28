@@ -13,23 +13,18 @@
 
     @if ($user->isPlatformAdmin())
         <div class="mx-auto max-w-6xl space-y-6" x-data="platformOverview()">
-            <section class="hero-band p-6 sm:p-8">
-                <div x-data="liveClock()" class="relative z-10 flex flex-wrap items-end justify-between gap-6">
+            <section class="stage stage-lines p-6 sm:p-9">
+                <div x-data="liveClock()" class="flex flex-wrap items-end justify-between gap-8">
                     <div>
-                        <h2 class="text-3xl font-semibold sm:text-4xl"><span x-text="greeting()"></span>, {{ $user->name === 'Platform Yöneticisi' ? $user->name : $first }}</h2>
-                        <p class="mt-2 max-w-xl text-sm text-slate-300">Platformdaki işletmeleri, hesap güvenliğini ve gelen geri bildirimleri buradan yönetirsiniz.</p>
-                        <div class="mt-5 flex flex-wrap gap-2">
-                            <a href="{{ route('platform.applications') }}" class="hero-action"><x-icon name="inbox" size="h-4 w-4" /> Başvurular</a>
-                            <a href="{{ route('platform.businesses') }}" class="hero-action"><x-icon name="building" size="h-4 w-4" /> İşletmeler</a>
-                            <a href="{{ route('platform.feedback') }}" class="hero-action"><x-icon name="chat" size="h-4 w-4" /> Geri bildirimler</a>
-                            <a href="{{ route('platform.activity') }}" class="hero-action"><x-icon name="clock" size="h-4 w-4" /> Etkinlik</a>
+                        <p class="text-lg text-chalk"><span x-text="greeting()"></span>, {{ $user->name === 'Platform Yöneticisi' ? $user->name : $first }}</p>
+                        <p class="stage-number mt-2"><span x-count="ov ? ov.businesses.pending : null"></span><small>bekleyen başvuru</small></p>
+                        <div class="mt-6 flex flex-wrap gap-2.5">
+                            <a href="{{ route('platform.applications') }}" class="stage-action"><x-icon name="inbox" size="h-5 w-5" /> Başvurular</a>
+                            <a href="{{ route('platform.businesses') }}" class="stage-action"><x-icon name="building" size="h-5 w-5" /> İşletmeler</a>
+                            <a href="{{ route('platform.feedback') }}" class="stage-action"><x-icon name="chat" size="h-5 w-5" /> Geri bildirimler</a>
                         </div>
                     </div>
-
-                    <div class="text-left sm:text-right">
-                        <p class="clock-time"><span x-text="time()"></span><span class="clock-sec" x-text="':' + seconds()"></span></p>
-                        <p class="clock-date" x-text="date()"></p>
-                    </div>
+                    <p class="text-chalk sm:text-right"><span class="stage-clock" x-text="time()"></span><span class="block text-sm" x-text="date()"></span></p>
                 </div>
             </section>
 
@@ -146,25 +141,35 @@
         @include('customer.dashboard')
     @else
         <div class="mx-auto max-w-6xl space-y-6" x-data="businessDashboard()">
-            {{-- Karşılama bandı: selamlama, tarih ve saat --}}
-            <section class="hero-band p-6 sm:p-8">
-                <div x-data="liveClock()" class="relative z-10 flex flex-wrap items-end justify-between gap-6">
-                    <div>
-                        <h2 class="text-3xl font-semibold sm:text-4xl"><span x-text="greeting()"></span>, {{ $first }}</h2>
-                        <p class="mt-2 text-sm text-slate-300">{{ $user->business?->name }}</p>
+            {{-- Otoparkın şu anki hâli: her kutu bir park yeri. --}}
+            <section class="stage p-6 sm:p-9">
+                <div class="flex flex-wrap items-start justify-between gap-6" x-data="liveClock()">
+                    <p class="text-lg text-chalk"><span x-text="greeting()"></span>, {{ $first }}<span class="block text-sm">{{ $user->business?->name }}</span></p>
+                    <p class="text-left text-chalk sm:text-right"><span class="stage-clock" x-text="time()"></span><span class="block text-sm" x-text="date()"></span></p>
+                </div>
 
-                        <div class="mt-5 flex flex-wrap gap-2">
+                <div class="mt-5 grid items-end gap-x-12 gap-y-8 lg:grid-cols-[auto_minmax(0,1fr)]">
+                    <div>
+                        <p class="stage-number" x-show="can('occupancy')"><span x-count="occupancy ? occupancy.available : null"></span><small>boş yer</small></p>
+                        <div class="mt-6 flex flex-wrap gap-2.5">
                             @if ($canGate)
-                                <a href="{{ route('gate.index') }}" class="hero-action"><x-icon name="gate" size="h-4 w-4" /> Giriş-Çıkış</a>
+                                <a href="{{ route('gate.index') }}" class="stage-action"><x-icon name="gate" size="h-5 w-5" /> Giriş-Çıkış</a>
                             @endif
-                            <a href="{{ route('reservations.index') }}" class="hero-action"><x-icon name="calendar" size="h-4 w-4" /> Rezervasyonlar</a>
-                            <a href="{{ route('parking-lots.index') }}" class="hero-action"><x-icon name="parking" size="h-4 w-4" /> Otoparklar</a>
+                            <a href="{{ route('reservations.index') }}" class="stage-action"><x-icon name="calendar" size="h-5 w-5" /> Rezervasyonlar</a>
                         </div>
                     </div>
 
-                    <div class="text-left sm:text-right">
-                        <p class="clock-time"><span x-text="time()"></span><span class="clock-sec" x-text="':' + seconds()"></span></p>
-                        <p class="clock-date" x-text="date()"></p>
+                    <div class="min-w-0 space-y-6" x-show="can('occupancy')">
+                        <template x-for="lot in lots" :key="lot.lot">
+                            <div>
+                                <p class="flex flex-wrap items-baseline justify-between gap-x-4"><b class="font-display text-xl font-semibold" x-text="lot.lot"></b><span class="text-sm text-chalk" x-text="lot.occupied + ' dolu, ' + lot.reserved + ' rezerve, ' + lot.available + ' boş'"></span></p>
+                                <div class="lane mt-2.5" aria-hidden="true">
+                                    <template x-for="(state, i) in states(lot)" :key="i">
+                                        <span class="lane-bay" :data-s="state"><template x-if="state === 'occupied'"><x-car x-bind:style="'--car:' + paint(i)" /></template></span>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
                     </div>
                 </div>
             </section>
@@ -219,61 +224,7 @@
                 <span x-text="expiring + ' aboneliğin süresi 3 gün içinde doluyor.'"></span>
             </div>
 
-            <div class="grid gap-4 lg:grid-cols-3">
-                {{-- Kapasite --}}
-                <section class="card p-5" :class="can('revenue') ? 'lg:col-span-2' : 'lg:col-span-3'" x-show="can('occupancy')">
-                    <div class="flex items-baseline justify-between gap-3">
-                        <h2 class="font-semibold">Kapasite</h2>
-                        <span class="text-xs text-slate-500 dark:text-slate-400" x-text="occupancy ? 'Toplam ' + occupancy.usable + ' kullanılabilir park yeri' : ''"></span>
-                    </div>
-
-                    <div class="mt-5 flex flex-col items-center gap-6 sm:flex-row">
-                        <div class="relative h-36 w-36 shrink-0">
-                            <svg viewBox="0 0 100 100" class="h-full w-full -rotate-90">
-                                <circle class="ring-track" cx="50" cy="50" r="42" />
-                                <circle class="ring-value" cx="50" cy="50" r="42" pathLength="100" :style="{ strokeDasharray: ((rate ?? 0) + ' 100') }" />
-                            </svg>
-                            <div class="absolute inset-0 flex flex-col items-center justify-center">
-                                <span class="text-2xl font-bold" x-count.percent="rate"></span>
-                                <span class="text-xs text-slate-500 dark:text-slate-400">dolu</span>
-                            </div>
-                        </div>
-
-                        <div class="w-full min-w-0 flex-1">
-                            <div class="flex h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                                <div class="progress-seg bg-rose-500" :style="{ width: pct('occupied') + '%' }"></div>
-                                <div class="progress-seg bg-amber-400" :style="{ width: pct('reserved') + '%' }"></div>
-                                <div class="progress-seg bg-emerald-500" :style="{ width: pct('available') + '%' }"></div>
-                                <div class="progress-seg bg-slate-400" :style="{ width: pct('out_of_service') + '%' }"></div>
-                            </div>
-
-                            <div class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-600 dark:text-slate-300">
-                                <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-rose-500"></span>Dolu <b x-text="occupancy ? occupancy.occupied : '—'"></b></span>
-                                <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-amber-400"></span>Rezerve <b x-text="occupancy ? occupancy.reserved : '—'"></b></span>
-                                <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-emerald-500"></span>Boş <b x-text="occupancy ? occupancy.available : '—'"></b></span>
-                                <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-slate-400"></span>Hizmet dışı <b x-text="occupancy ? occupancy.out_of_service : '—'"></b></span>
-                            </div>
-
-                            <div class="mt-4 divide-y divide-slate-100 dark:divide-slate-800">
-                                <template x-for="lot in lots" :key="lot.lot">
-                                    <div class="py-2.5">
-                                        <div class="flex items-center justify-between gap-3 text-sm">
-                                            <span class="truncate font-medium" x-text="lot.lot"></span>
-                                            <span class="shrink-0 text-xs text-slate-500 dark:text-slate-400" x-text="lot.occupied + ' dolu · ' + lot.reserved + ' rezerve · ' + lot.available + ' boş'"></span>
-                                        </div>
-                                        <div class="mt-1.5 flex h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                                            <div class="progress-seg bg-rose-500" :style="{ width: lotPct(lot, 'occupied') + '%' }"></div>
-                                            <div class="progress-seg bg-amber-400" :style="{ width: lotPct(lot, 'reserved') + '%' }"></div>
-                                            <div class="progress-seg bg-emerald-500" :style="{ width: lotPct(lot, 'available') + '%' }"></div>
-                                            <div class="progress-seg bg-slate-400" :style="{ width: lotPct(lot, 'out_of_service') + '%' }"></div>
-                                        </div>
-                                    </div>
-                                </template>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
+            <div class="grid items-start gap-4 xl:grid-cols-3">
                 {{-- Son 7 gün gelir --}}
                 <section class="card p-5" x-show="can('revenue')">
                     <div class="flex items-baseline justify-between gap-3">
@@ -297,10 +248,9 @@
 
                     <p x-show="week.length && weekTotal() === 0" x-cloak class="mt-4 text-center text-xs text-slate-500 dark:text-slate-400">Son 7 günde gelir kaydı yok.</p>
                 </section>
-            </div>
 
             {{-- Bugünkü rezervasyonlar --}}
-            <section class="card overflow-hidden" x-show="can('reservations')">
+            <section class="card overflow-hidden" :class="can('revenue') ? 'xl:col-span-2' : 'xl:col-span-3'" x-show="can('reservations')">
                 <div class="flex items-center justify-between px-5 py-4">
                     <h2 class="font-semibold">Bugünkü rezervasyonlar</h2>
                     <span class="text-xs text-slate-500 dark:text-slate-400" x-text="reservations ? reservations.total + ' kayıt' : ''"></span>
@@ -334,6 +284,7 @@
                     </table>
                 </div>
             </section>
+            </div>
         </div>
     @endif
 @endsection

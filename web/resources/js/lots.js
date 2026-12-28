@@ -1,4 +1,5 @@
 import { api } from './api.js';
+import { streetPaint } from './car.js';
 import { clock, dateTime } from './format.js';
 
 const STATUS = {
@@ -84,6 +85,8 @@ export function lotsPage(canManage) {
         },
 
         /** Karttaki kutular: her kutu bir park yeri; 120'den büyük otoparkta oranlanır. */
+        paint: streetPaint,
+
         cells(lot) {
             const total = lot.capacity?.total_capacity ?? 0;
             const scale = total > 120 ? 120 / total : 1;

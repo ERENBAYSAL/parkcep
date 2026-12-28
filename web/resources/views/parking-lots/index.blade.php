@@ -51,12 +51,12 @@
                     </div>
 
                     <div class="mt-4 flex items-baseline gap-2">
-                        <span class="text-3xl font-semibold" x-text="lot.capacity ? '%' + rate(lot) : '—'"></span>
+                        <span class="font-display text-5xl font-bold" x-text="lot.capacity ? '%' + rate(lot) : '—'"></span>
                         <span class="text-xs text-slate-500 dark:text-slate-400" x-text="lot.capacity ? lot.capacity.total_capacity + ' park yeri' : ''"></span>
                     </div>
 
-                    <div class="mini-bays mt-3" aria-hidden="true">
-                        <template x-for="(state, i) in cells(lot)" :key="i"><i :data-s="state"></i></template>
+                    <div class="lane lane-floor mt-4" aria-hidden="true">
+                        <template x-for="(state, i) in cells(lot)" :key="i"><span class="lane-bay" :data-s="state"><template x-if="state === 'occupied'"><x-car x-bind:style="'--car:' + paint(i)" /></template></span></template>
                     </div>
 
                     <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-slate-300">

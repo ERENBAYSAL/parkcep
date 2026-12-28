@@ -92,11 +92,12 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen" data-authenticated="1" x-data="{ nav: false }" @keydown.escape.window="nav = false">
+    @include('partials.car-sprite')
     <a href="#icerik" class="skip-link">İçeriğe geç</a>
     <div x-show="nav" x-cloak x-transition.opacity class="fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-sm lg:hidden" @click="nav = false"></div>
 
-    <aside :class="nav ? 'translate-x-0' : '-translate-x-full'" class="side fixed inset-y-0 left-0 z-40 flex w-64 transform flex-col transition-transform duration-300 ease-out lg:translate-x-0">
-        <div class="flex h-16 items-center gap-3 px-5">
+    <aside :class="nav ? 'translate-x-0' : '-translate-x-full'" class="side fixed inset-y-0 left-0 z-40 flex w-72 transform flex-col transition-transform duration-300 ease-out lg:inset-y-3 lg:left-3 lg:w-64 lg:translate-x-0">
+        <div class="flex h-20 items-center gap-3 px-5">
             <x-brand class="h-9 w-9" />
             <span class="font-display text-xl font-semibold text-white">{{ config('app.name') }}</span>
         </div>
@@ -120,13 +121,13 @@
         </nav>
     </aside>
 
-    <div class="flex min-h-screen min-w-0 flex-col lg:pl-64">
-        <header class="topbar sticky top-0 z-20 flex h-16 items-center gap-3 px-4 sm:px-6">
+    <div class="flex min-h-screen min-w-0 flex-col lg:pl-[17.5rem]">
+        <header class="topbar sticky top-0 z-20 flex h-20 items-center gap-3 px-4 sm:px-6 lg:px-8">
             <button type="button" class="icon-btn lg:hidden" @click="nav = true" aria-label="Menüyü aç">
                 <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" /></svg>
             </button>
 
-            <h1 class="min-w-0 truncate text-xl font-semibold sm:text-2xl">@yield('heading')</h1>
+            <h1 class="min-w-0 truncate text-2xl font-bold sm:text-[2rem]">@yield('heading')</h1>
 
             <div class="ml-auto flex shrink-0 items-center gap-2.5">
                 {{-- Bildirim zili --}}
@@ -193,7 +194,7 @@
             </div>
         </header>
 
-        <main id="icerik" tabindex="-1" class="flex-1 outline-none p-4 sm:p-6 lg:p-8">
+        <main id="icerik" tabindex="-1" class="flex-1 outline-none px-4 pb-10 pt-2 sm:px-6 lg:px-8">
             @yield('content')
         </main>
     </div>

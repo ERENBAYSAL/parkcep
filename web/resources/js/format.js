@@ -22,6 +22,15 @@ export function dateTime(iso) {
     return iso ? new Date(iso).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short', timeZone: TZ }) : '';
 }
 
+/** Bilet koçanı: "29" ve "Ara". */
+export function dayOf(iso) {
+    return new Intl.DateTimeFormat('tr-TR', { timeZone: TZ, day: 'numeric' }).format(new Date(iso));
+}
+
+export function monthOf(iso) {
+    return new Intl.DateTimeFormat('tr-TR', { timeZone: TZ, month: 'short' }).format(new Date(iso));
+}
+
 export function weekday(date) {
     return new Date(`${date}T12:00:00+03:00`).toLocaleDateString('tr-TR', { weekday: 'short', timeZone: TZ });
 }

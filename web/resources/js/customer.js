@@ -1,7 +1,9 @@
 import { api } from './api.js';
+import { plateHint } from './plate.js';
 import { toast } from './ui.js';
 import { brandOptions, colorOptions, modelOptions } from './vehicle-catalog.js';
-import { clock, dateTime, formatPlate } from './format.js';
+import { carPaint } from './car.js';
+import { clock, dateTime, dayOf, duration, formatPlate, monthOf } from './format.js';
 
 const RESERVATION_STATUS = {
     confirmed: { label: 'Onaylı', cls: 'badge-blue' },
@@ -128,6 +130,30 @@ export function customerDashboard() {
             }
         },
 
+        /** Panelde gösterilen park: içerideki araç, yoksa en yakın rezervasyon. */
+        get current() {
+            return this.inside[0] ?? this.upcoming[0] ?? null;
+        },
+
+        timeLeft(reservation) {
+            const until = reservation.status === 'in_progress' ? reservation.ends_at : reservation.starts_at;
+            const seconds = (new Date(until).getTime() - Date.now()) / 1000;
+
+            if (reservation.status === 'in_progress') {
+                return seconds > 0 ? `${duration(seconds)} kaldı` : 'Süre doldu';
+            }
+
+            if (seconds <= 0) {
+                return 'Girişiniz bekleniyor';
+            }
+
+            return seconds < 86400 ? `${duration(seconds)} sonra` : dateTime(until);
+        },
+
+        paint: carPaint,
+        day: dayOf,
+        month: monthOf,
+
         statusOf(status) {
             return RESERVATION_STATUS[status] ?? { label: status, cls: 'badge-gray' };
         },
@@ -160,6 +186,8 @@ export function customerVehicles() {
         brandOptions,
         modelOptions,
         colorOptions,
+        paint: carPaint,
+        plateHint,
 
         vehicles: [],
         loading: true,

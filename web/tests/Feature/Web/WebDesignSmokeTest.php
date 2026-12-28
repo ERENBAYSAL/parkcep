@@ -43,7 +43,7 @@ class WebDesignSmokeTest extends TestCase
             ->assertSee('aria-current="page"', false)
             ->assertSee('user-chip', false)
             ->assertSee('x-count', false)
-            ->assertSee('Kapasite')
+            ->assertSee('boş yer')
             ->assertSee('Bugünkü giriş')
             ->assertSee('Gelir')
             ->assertSee('Çıkış yap')
@@ -73,7 +73,7 @@ class WebDesignSmokeTest extends TestCase
 
         $this->actingAs($platform)->get('/dashboard')
             ->assertOk()
-            ->assertSee('hero-band', false)
+            ->assertSee('stage-number', false)
             ->assertSee('liveClock()', false)
             ->assertSee('platformOverview()', false)
             ->assertSee(route('platform.businesses'))
