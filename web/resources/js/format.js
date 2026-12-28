@@ -26,16 +26,6 @@ export function weekday(date) {
     return new Date(`${date}T12:00:00+03:00`).toLocaleDateString('tr-TR', { weekday: 'short', timeZone: TZ });
 }
 
-export function longDate() {
-    return new Date().toLocaleDateString('tr-TR', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-        timeZone: TZ,
-    });
-}
-
 /** 34ABC123 -> 34 ABC 123 */
 export function formatPlate(plate) {
     const match = /^(\d{2})([A-Z]+)(\d+)$/.exec(plate || '');

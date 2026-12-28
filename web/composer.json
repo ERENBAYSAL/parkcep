@@ -6,7 +6,7 @@
     "keywords": ["laravel", "otopark", "parking"],
     "license": "proprietary",
     "require": {
-        "php": "^8.3",
+        "php": "^8.5",
         "dompdf/dompdf": "^3.1",
         "laravel/framework": "^13.17",
         "laravel/sanctum": "^4.0",
