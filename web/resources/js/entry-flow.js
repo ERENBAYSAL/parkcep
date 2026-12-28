@@ -15,12 +15,13 @@ export function readyReservation(reservations, now = Date.now()) {
 
 /**
  * Plaka sorgusuna göre girişin türü. Personel tür seçmez; kural sunucudaki sırayla aynıdır.
+ * disowned: plakadaki rezervasyon gelen kişiye ait değil, araç rezervasyonsuz alınır.
  * inside | reservation | fixed (sabit yer abonesi) | general (genel kullanım abonesi) | walkin | refused
  */
-export function entryKind(lookup, allowWalkIns = true, now = Date.now()) {
+export function entryKind(lookup, allowWalkIns = true, now = Date.now(), disowned = false) {
     if (!lookup) return null;
     if (lookup.inside) return 'inside';
-    if (readyReservation(lookup.reservations, now)) return 'reservation';
+    if (!disowned && readyReservation(lookup.reservations, now)) return 'reservation';
     if (lookup.subscription) return lookup.subscription.parking_spot ? 'fixed' : 'general';
 
     return allowWalkIns ? 'walkin' : 'refused';

@@ -18,7 +18,7 @@ const freshExit = () => ({
     cancelReason: '',
 });
 
-export const freshEntry = () => ({ plate: '', code: '', spotId: '', waive: false });
+export const freshEntry = () => ({ plate: '', code: '', spotId: '', waive: false, disowned: false });
 
 /** Arac giris-cikis kapisi: yeni giris, iceridekiler, ucret kilitleme, odeme kaydi ve cikis. */
 export function gatePage(perms) {
@@ -197,7 +197,7 @@ export function gatePage(perms) {
         },
 
         kind() {
-            return entryKind(this.lookup, this.allowWalkIns, this.now);
+            return entryKind(this.lookup, this.allowWalkIns, this.now, this.entry.disowned);
         },
 
         ready() {
@@ -207,6 +207,16 @@ export function gatePage(perms) {
         /** Saati henüz gelmemiş rezervasyon: bilgi olarak gösterilir, girişi engellemez. */
         laterReservation() {
             return (this.lookup?.reservations ?? []).find((r) => r.entry_from && Date.parse(r.entry_from) > this.now) ?? null;
+        },
+
+        /** Rezervasyon bu kişinin değil (veya vazgeçildi): tür yeniden belirlenir, boş yer önerilir. */
+        disown(value) {
+            this.entry.disowned = value;
+
+            // Rezervasyon sahibinin adı ve telefonu gelen kişiye yazılmasın.
+            if (value) Object.assign(this.entryExtra, { dropName: '', dropPhone: '' });
+
+            this.entry.spotId = value && this.needsSpot() ? (this.spots[0]?.id ?? '') : '';
         },
 
         needsSpot() {

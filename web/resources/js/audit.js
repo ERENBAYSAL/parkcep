@@ -68,6 +68,7 @@ const LABELS = {
     'report.exported': 'Rapor dışa aktarıldı',
     'reservation.no_show': 'Müşteri gelmedi',
     'session.entry': 'Araç girişi yapıldı',
+    'reservation.disowned_at_gate': 'Plakadaki rezervasyon gelen kişiye ait değildi, araç rezervasyonsuz alındı',
     'session.entry_without_qr': 'Rezervasyonlu araç QR okutulmadan alındı',
     'session.checkout': 'Çıkış ücreti hesaplandı',
     'session.exit': 'Araç çıkışı yapıldı',

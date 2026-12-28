@@ -55,7 +55,7 @@ const CODE_TEXT = {
     spot_reserved: 'Park yeri yakında başlayacak bir rezervasyon için ayrılmış.',
     spot_assigned: 'Park yeri bir abonelik için ayrılmış.',
     vehicle_already_inside: 'Bu plakalı araç zaten içeride.',
-    has_reservation: 'Bu plakanın geçerli bir rezervasyonu var; QR kodu okutun veya “QR gösteremiyor” seçeneğini kullanın.',
+    has_reservation: 'Bu plakanın geçerli bir rezervasyonu var; QR kodu okutun veya “QR gösteremiyor” veya “Rezervasyon bu kişinin değil” seçeneğini kullanın.',
     concurrent_entry: 'Araç veya park yeri başka bir işlemde kullanılıyor. Tekrar deneyin.',
     subscription_inactive: 'Abonelik artık geçerli değil.',
     // Çıkış ve ödeme

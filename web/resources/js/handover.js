@@ -165,6 +165,8 @@ export function handoverTools() {
                 payload.spot_id = Number(this.entry.spotId) || '';
             }
 
+            if (this.entry.disowned) payload.reservation_disowned = true;
+
             // Eksik alanların hepsi tek seferde işaretlenir; hiçbiri boşken kayıt gönderilmez.
             const missing = Object.keys(payload).filter((key) => !payload[key]);
 

@@ -106,6 +106,8 @@ class ParkingSessionController extends Controller
             'spot_id' => ['nullable', 'integer'],
             'reservation_id' => ['nullable', 'integer'],
             'id_checked' => ['exclude_without:reservation_id', 'accepted'],
+            // Plakadaki rezervasyon gelen kisiye ait degil: arac rezervasyonsuz alinir.
+            'reservation_disowned' => ['nullable', 'boolean'],
             // Araç ve aracı bırakan kişi her girişte kayda geçer.
             'vehicle_brand' => ['required', 'string', 'max:60'],
             'vehicle_model' => ['required', 'string', 'max:60'],
@@ -145,7 +147,7 @@ class ParkingSessionController extends Controller
 
         $session = $code !== '' || $reservationId !== null
             ? $this->sessions->enterWithReservation($user, $parkingLot, $code, $data['plate'], $reservationId, $record)
-            : $this->sessions->enterWalkIn($user, $parkingLot, $spotId, $data['plate'], $record);
+            : $this->sessions->enterWalkIn($user, $parkingLot, $spotId, $data['plate'], $record, (bool) ($data['reservation_disowned'] ?? false));
 
         return (new ParkingSessionResource($session->load(['parkingSpot', 'payments'])))
             ->additional(['pickup_code' => $pickupCode])

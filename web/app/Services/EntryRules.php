@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\ParkingLotStatus;
 use App\Enums\ParkingSpotStatus;
 use App\Enums\ReservationStatus;
+use App\Models\AuditLog;
 use App\Models\ParkingLot;
 use App\Models\ParkingSession;
 use App\Models\ParkingSpot;
@@ -85,24 +86,34 @@ class EntryRules
         }
     }
 
-    /** Rezervasyon saati gelmis aracin rezervasyonsuz alinmasi, rezervasyonun bos yere no-show olmasina yol acar. */
-    public function assertNoOwnReservation(ParkingLot $lot, string $plate): void
+    /**
+     * Rezervasyon saati gelmis aracin rezervasyonsuz alinmasi, rezervasyonun bos yere no-show olmasina yol acar.
+     * Plaka sahibi olmayan biri de o plakayla rezervasyon yapabilir: gorevli rezervasyonun bu kisiye ait olmadigini
+     * bildirirse ($disowned) giris engellenmez, durum denetim kaydina yazilir.
+     */
+    public function assertNoOwnReservation(ParkingLot $lot, string $plate, bool $disowned = false): void
     {
-        $exists = Reservation::withoutGlobalScopes()
+        $reservation = Reservation::withoutGlobalScopes()
             ->where('parking_lot_id', $lot->id)
             ->where('plate', $plate)
             ->where('status', ReservationStatus::Confirmed->value)
             ->where('starts_at', '<=', now()->addMinutes(QrCodeService::EARLY_ENTRY_MINUTES))
             ->where('starts_at', '>=', now()->subMinutes($lot->grace_minutes))
-            ->exists();
+            ->first();
 
-        if ($exists) {
+        if ($reservation === null) {
+            return;
+        }
+
+        if (! $disowned) {
             throw $this->fail(
                 'Bu plakanin gecerli bir rezervasyonu var; QR kod ile giris yapin.',
                 'has_reservation',
                 409
             );
         }
+
+        AuditLog::record('reservation.disowned_at_gate', $reservation, ['plate' => $plate], $lot->business_id);
     }
 
     /** Es zamanli isteklerde veritabani benzersiz indeksi devreye girerse temiz bir hata doner. */

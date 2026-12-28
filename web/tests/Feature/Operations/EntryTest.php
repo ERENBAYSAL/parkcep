@@ -332,6 +332,27 @@ class EntryTest extends TestCase
         $this->assertSame(1, ParkingSession::withoutGlobalScopes()->count());
     }
 
+    /** Baskasinin plakasiyla rezervasyon yapan kisi, o aracin girisini engelleyemez. */
+    public function test_a_strangers_reservation_does_not_keep_the_car_out(): void
+    {
+        [$stranger, $vehicle] = $this->customerWithVehicle('34ABC123');
+        $start = now()->copy()->addMinutes(10);
+        $reservation = $this->reservation($this->lot, $this->spotB, $stranger, $vehicle, $start, $start->copy()->addHours(2));
+
+        Sanctum::actingAs($this->gate);
+
+        $entry = ['spot_id' => $this->spotA->id, 'plate' => '34ABC123'];
+
+        $this->postJson($this->lotUrl('entries'), $entry)->assertStatus(409)->assertJsonPath('code', 'has_reservation');
+
+        $this->postJson($this->lotUrl('entries'), $entry + ['reservation_disowned' => true])
+            ->assertCreated()
+            ->assertJsonPath('data.reservation_id', null);
+
+        $this->assertSame('confirmed', $reservation->fresh()->status->value);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'reservation.disowned_at_gate']);
+    }
+
     public function test_walk_ins_can_be_disabled_without_affecting_reservations(): void
     {
         [$customer, $vehicle] = $this->customerWithVehicle('34ABC123');

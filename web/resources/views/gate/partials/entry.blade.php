@@ -40,6 +40,7 @@
                                 <div>
                                     <p class="font-semibold">Rezervasyonlu müşteri</p>
                                     <p class="mt-0.5" x-text="(ready().customer ? ready().customer.name + ' · ' : '') + time(ready().starts_at) + '–' + time(ready().ends_at)"></p>
+                                    <button type="button" class="link mt-2" @click="disown(true)">Rezervasyon bu kişinin değil</button>
                                 </div>
                             </template>
 
@@ -62,6 +63,10 @@
                                     <p class="font-semibold">Giriş yapılamaz</p>
                                     <p class="mt-0.5">Bu otopark yalnızca abone ve rezervasyonlu araçları kabul ediyor.</p>
                                 </div>
+                            </template>
+
+                            <template x-if="entry.disowned">
+                                <p class="mt-2">Plakadaki rezervasyon kullanılmayacak ve kayda geçecek. <button type="button" class="link" @click="disown(false)">Geri al</button></p>
                             </template>
 
                             <template x-if="kind() !== 'inside' && kind() !== 'reservation' && laterReservation()">
