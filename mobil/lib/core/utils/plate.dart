@@ -1,5 +1,3 @@
-import 'package:flutter/services.dart';
-
 /// Türkiye plaka kuralı (Karayolları Trafik Yönetmeliği md. 55; web panelinde plate.js, sunucuda PlateNormalizer):
 /// il kodu 01-81, sonra 1 harf + 4-5 rakam, 2 harf + 3-4 rakam veya 3 harf + 2-3 rakam.
 class PlateInput {
@@ -63,6 +61,9 @@ class PlateInput {
   final String _digits;
   final String? _problem;
 
+  /// Yazılanların hepsi yerine oturdu mu?
+  bool get accepted => _problem == null;
+
   bool get isComplete => _letters.isNotEmpty && _digits.length >= _limits[_letters.length]!.$1;
 
   /// Reddedilen karakterin nedeni veya sıradaki adım; plaka tamamsa null.
@@ -75,38 +76,4 @@ class PlateInput {
 
     return '${_letters.length} harften sonra $min veya $max rakam gelir.';
   }
-}
-
-/// Yazılanı plaka biçimine sokar, kural dışı karakteri almaz.
-class PlateTextFormatter extends TextInputFormatter {
-  const PlateTextFormatter();
-
-  @override
-  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
-    final text = PlateInput.read(newValue.text).text;
-
-    if (newValue.selection.end >= newValue.text.length) {
-      return TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
-    }
-
-    // Ortadan düzeltirken imleç, önündeki karakter sayısı korunarak yerinde kalır.
-    final before = newValue.text.substring(0, newValue.selection.end.clamp(0, newValue.text.length));
-
-    return TextEditingValue(
-      text: text,
-      selection: TextSelection.collapsed(offset: _offsetAfter(text, before.replaceAll(' ', '').length)),
-    );
-  }
-}
-
-int _offsetAfter(String text, int characters) {
-  var left = characters;
-  var offset = 0;
-
-  while (left > 0 && offset < text.length) {
-    if (text[offset] != ' ') left--;
-    offset++;
-  }
-
-  return offset;
 }

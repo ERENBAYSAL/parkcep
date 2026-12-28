@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:park_yonetim_mobile/core/ui/widgets/plate_field.dart';
 import 'package:park_yonetim_mobile/features/reservations/presentation/reservation_detail_view_model.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -81,17 +82,35 @@ void main() {
     await openBooking(tester);
     await tapText(tester, 'Araç ekle');
 
-    final plate = find.widgetWithText(TextFormField, 'Plaka');
-
-    await tester.enterText(plate, '34abc');
+    // İl kodunun ilk rakamından sonra ikinci rakam da yazılabilir; sırası gelmeyen tuş basılmaz.
+    await tester.tap(find.byType(PlateField));
     await settle(tester);
+
+    for (final key in ['3', 'A', '4', '1', 'A', 'B', 'C']) {
+      await tapText(tester, key);
+    }
+
+    expect(find.text('34 ABC'), findsOneWidget);
     expect(find.text('3 harften sonra 2 veya 3 rakam gelir.'), findsOneWidget);
 
     await tapText(tester, 'Ekle');
     expect(find.text('Marka seçin.'), findsOneWidget);
     expect(server.sent('POST /vehicles'), isEmpty);
 
-    await tester.enterText(plate, '34abc1234');
+    // Bağlı klavye: rakamlar ve silme.
+    for (final (key, character) in [
+      (LogicalKeyboardKey.digit1, '1'),
+      (LogicalKeyboardKey.digit2, '2'),
+      (LogicalKeyboardKey.digit9, '9'),
+      (LogicalKeyboardKey.backspace, null),
+      (LogicalKeyboardKey.digit3, '3'),
+      (LogicalKeyboardKey.digit4, '4'),
+    ]) {
+      await tester.sendKeyEvent(key, character: character);
+    }
+
+    await settle(tester);
+    expect(find.text('34 ABC 123'), findsOneWidget);
 
     Future<void> pick(String label, String option) async {
       await tester.tap(find.widgetWithText(DropdownButtonFormField<String>, label));

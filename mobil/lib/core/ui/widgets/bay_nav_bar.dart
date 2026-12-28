@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme.dart';
-import 'asphalt.dart';
 
 class BayNavItem {
   const BayNavItem({required this.icon, required this.selectedIcon, required this.label});
@@ -14,11 +13,13 @@ class BayNavItem {
   final String label;
 }
 
-/// İçeriğin üstünde yüzen alt menü. Seçili sekme, aralarında kayan sarı boyalı bir park yerine "park eder".
+/// İçeriğin üstünde yüzen alt menü. Seçili sekmenin simgesi, sekmeler arasında kayan sarı hapın üstündedir.
 class BayNavBar extends StatelessWidget {
   const BayNavBar({super.key, required this.items, required this.index, required this.onSelect});
 
   static const double height = 70;
+  static const _pill = Size(54, 32);
+  static const _pillTop = 9.0;
 
   final List<BayNavItem> items;
   final int index;
@@ -61,12 +62,12 @@ class BayNavBar extends StatelessWidget {
                           AnimatedPositioned(
                             duration: still ? Duration.zero : const Duration(milliseconds: 420),
                             curve: Curves.easeOutCubic,
-                            left: slot * index + 1,
-                            width: slot - 2,
-                            top: 7,
-                            bottom: 7,
-                            child: const CustomPaint(
-                              painter: BayPainter(color: AppTheme.paint, width: 2.5, fill: Color(0x1FFFC72C)),
+                            left: slot * index + (slot - _pill.width) / 2,
+                            top: _pillTop,
+                            width: _pill.width,
+                            height: _pill.height,
+                            child: const DecoratedBox(
+                              decoration: ShapeDecoration(color: AppTheme.paint, shape: StadiumBorder()),
                             ),
                           ),
                           Row(
@@ -119,11 +120,14 @@ class _Slot extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(selected ? item.selectedIcon : item.icon, size: 24, color: color),
+            const SizedBox(height: BayNavBar._pillTop),
+            SizedBox(
+              height: BayNavBar._pill.height,
+              child: Icon(selected ? item.selectedIcon : item.icon, size: 24, color: selected ? AppTheme.ink : color),
+            ),
             const SizedBox(height: 4),
-            // "Rezervasyon" dar telefonda da çizgilerin arasına sığar.
+            // "Rezervasyon" dar telefonda da yerine sığar.
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: FittedBox(

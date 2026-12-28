@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:park_yonetim_mobile/core/utils/phone.dart';
 import 'package:park_yonetim_mobile/core/utils/plate.dart';
@@ -10,22 +9,25 @@ void main() {
       expect(PlateInput.read(plate).hint, isNull, reason: plate);
     }
 
-    for (final plate in ['', '34A123', '34AB12', '34ABC1', '34ABC1234', '34AB12345', '34A123456', '00ABC123', '34QBC123']) {
+    for (final plate in [
+      '',
+      '34A123',
+      '34AB12',
+      '34ABC1',
+      '34ABC1234',
+      '34AB12345',
+      '34A123456',
+      '00ABC123',
+      '34QBC123',
+    ]) {
       expect(PlateInput.read(plate).hint, isNotNull, reason: plate);
     }
   });
 
   test('plaka yazarken biçimlenir ve fazlası yazılamaz', () {
-    TextEditingValue type(String text, [int? cursor]) => const PlateTextFormatter().formatEditUpdate(
-      TextEditingValue.empty,
-      TextEditingValue(text: text, selection: TextSelection.collapsed(offset: cursor ?? text.length)),
-    );
-
-    expect(type('34abc1234').text, '34 ABC 123');
-    expect(type('34ı').text, '34 I');
-    expect(type('82').text, '8');
-    // Ortadan düzeltirken imleç yerinde kalır.
-    expect(type('34 ABC 123', 4).selection.end, 4);
+    expect(PlateInput.read('34abc1234').text, '34 ABC 123');
+    expect(PlateInput.read('34ı').text, '34 I');
+    expect(PlateInput.read('82').text, '8');
   });
 
   test('telefon şablonu', () {

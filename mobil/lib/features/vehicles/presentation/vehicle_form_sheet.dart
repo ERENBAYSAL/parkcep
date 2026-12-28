@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/ui/widgets/common_widgets.dart';
-import '../../../core/utils/plate.dart';
+import '../../../core/ui/widgets/plate_field.dart';
 import '../data/models/vehicle.dart';
 import '../data/vehicle_catalog.dart';
 import 'vehicles_view_model.dart';
@@ -31,7 +31,7 @@ class _VehicleForm extends StatefulWidget {
 
 class _VehicleFormState extends State<_VehicleForm> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _plate;
+  late String _plate;
   String? _brand;
   String? _model;
   String? _color;
@@ -46,16 +46,10 @@ class _VehicleFormState extends State<_VehicleForm> {
 
     final vehicle = widget.existing;
 
-    _plate = TextEditingController(text: vehicle?.plateFormatted ?? '');
+    _plate = vehicle?.plateFormatted ?? '';
     _brand = _nullIfEmpty(vehicle?.brand);
     _model = _nullIfEmpty(vehicle?.model);
     _color = _nullIfEmpty(vehicle?.color);
-  }
-
-  @override
-  void dispose() {
-    _plate.dispose();
-    super.dispose();
   }
 
   String? _nullIfEmpty(String? value) => value == null || value.trim().isEmpty ? null : value.trim();
@@ -72,7 +66,7 @@ class _VehicleFormState extends State<_VehicleForm> {
 
     final failure = await widget.viewModel.save(
       existing: widget.existing,
-      plate: _plate.text.trim(),
+      plate: _plate,
       brand: _brand,
       model: _model,
       color: _color,
@@ -135,20 +129,14 @@ class _VehicleFormState extends State<_VehicleForm> {
               Text(_isEdit ? 'Aracı düzenle' : 'Araç ekle', style: theme.textTheme.titleLarge),
               const SizedBox(height: 16),
               if (generalError != null) ...[InlineMessage(message: generalError), const SizedBox(height: 12)],
-              TextFormField(
-                controller: _plate,
+              PlateField(
+                initialValue: _plate,
                 enabled: !_isEdit,
-                textCapitalization: TextCapitalization.characters,
-                autocorrect: false,
-                inputFormatters: const [PlateTextFormatter()],
-                autovalidateMode: AutovalidateMode.onUnfocus,
-                onChanged: (_) => setState(() => _failure = null),
-                decoration: fieldDecoration(
-                  label: 'Plaka',
-                  hintText: '34 ABC 123',
-                  errorText: _failure?.firstError('plate'),
-                ).copyWith(helperText: _isEdit || _plate.text.isEmpty ? null : PlateInput.read(_plate.text).hint),
-                validator: (value) => _isEdit ? null : PlateInput.read(value ?? '').hint,
+                serverError: _failure?.firstError('plate'),
+                onChanged: (value) => setState(() {
+                  _plate = value;
+                  _failure = null;
+                }),
               ),
               if (_isEdit)
                 Padding(
