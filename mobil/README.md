@@ -1,6 +1,6 @@
-# Park Yönetim Mobil
+# ParkCep Mobil
 
-Park Yönetim Sistemi'nin müşteri uygulaması (Flutter, iOS ve Android). Arka uç ve yönetim paneli aynı depodadır: [`web/`](../web). İkisi aynı REST API'yi (`/api/v1`) kullanır. Portföy projesidir.
+ParkCep'in müşteri uygulaması (Flutter, iOS ve Android). Arka uç ve yönetim paneli aynı depodadır: [`web/`](../web). İkisi aynı REST API'yi (`/api/v1`) kullanır. Portföy projesidir.
 
 ## Özellikler
 

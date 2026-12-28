@@ -45,15 +45,26 @@ class _SplashView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.asphalt,
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const BrandMark(size: 72),
-            const SizedBox(height: 24),
-            const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)),
-          ],
-        ),
+      // Logo tam ortada durur; telefonun kendi açılış ekranından geçişte yerinden oynamaz.
+      body: Stack(
+        alignment: Alignment.center,
+        fit: StackFit.expand,
+        children: [
+          const Center(child: BrandMark(size: 72)),
+          Align(
+            child: Transform.translate(
+              offset: const Offset(0, 104),
+              child: const Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  BrandName(),
+                  SizedBox(height: 24),
+                  SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

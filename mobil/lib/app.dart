@@ -16,7 +16,7 @@ class ParkApp extends StatelessWidget {
     return AppScope(
       dependencies: dependencies,
       child: MaterialApp(
-        title: 'Park Yönetim',
+        title: 'ParkCep',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),

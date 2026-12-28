@@ -204,7 +204,13 @@ class _PhotoHeader extends StatelessWidget {
         child: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            BrandMark(size: 52),
+            Row(
+              children: [
+                BrandMark(size: 52),
+                SizedBox(width: 12),
+                BrandName(),
+              ],
+            ),
             Spacer(),
             FittedBox(
               fit: BoxFit.scaleDown,
