@@ -6,6 +6,7 @@ on:
     paths: ['mobil/**', '.github/workflows/mobil.yml']
   pull_request:
     paths: ['mobil/**', '.github/workflows/mobil.yml']
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -19,7 +20,7 @@ jobs:
 
     steps:
       - name: Kodu al
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Flutter kur
         uses: subosito/flutter-action@v2

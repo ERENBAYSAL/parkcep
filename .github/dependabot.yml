@@ -1,18 +1,40 @@
+# Güncellemeler ayda bir, ekosistem başına tek öneride toplanır. Büyük sürüm geçişleri elle yapılır.
 version: 2
 updates:
   - package-ecosystem: composer
     directory: /web
     schedule:
-      interval: weekly
+      interval: monthly
+    groups:
+      guncellemeler:
+        patterns: ['*']
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: npm
     directory: /web
     schedule:
-      interval: weekly
+      interval: monthly
+    groups:
+      guncellemeler:
+        patterns: ['*']
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: pub
     directory: /mobil
     schedule:
-      interval: weekly
+      interval: monthly
+    groups:
+      guncellemeler:
+        patterns: ['*']
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    groups:
+      guncellemeler:
+        patterns: ['*']

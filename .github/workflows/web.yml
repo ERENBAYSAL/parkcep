@@ -6,6 +6,7 @@ on:
     paths: ['web/**', '.github/workflows/web.yml']
   pull_request:
     paths: ['web/**', '.github/workflows/web.yml']
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -46,7 +47,7 @@ jobs:
 
     steps:
       - name: Kodu al
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: PHP kur
         uses: shivammathur/setup-php@v2
@@ -59,7 +60,7 @@ jobs:
         run: composer install --no-interaction --prefer-dist --no-progress
 
       - name: Node kur
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
