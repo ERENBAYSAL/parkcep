@@ -208,7 +208,20 @@ class _PrintedState extends State<_Printed> with SingleTickerProviderStateMixin 
   }
 
   @override
-  Widget build(BuildContext context) => SizeTransition(sizeFactor: _curve, axisAlignment: 1, child: widget.child);
+  Widget build(BuildContext context) => ClipRect(clipper: _Reveal(_curve), child: widget.child);
+}
+
+/// Yukarıdan aşağı açar; bilet baştan yerini kaplar, alttaki düğmeler kaymaz.
+class _Reveal extends CustomClipper<Rect> {
+  const _Reveal(this.progress) : super(reclip: progress);
+
+  final Animation<double> progress;
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTWH(0, 0, size.width, size.height * progress.value);
+
+  @override
+  bool shouldReclip(_Reveal oldClipper) => oldClipper.progress != progress;
 }
 
 /// Rezervasyon bileti: üstte yer kodu ve durum, altta giriş QR'ı ve ayrıntılar.
