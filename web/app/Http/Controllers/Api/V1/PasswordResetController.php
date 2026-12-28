@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\AccountMailer;
 use App\Services\OneTimeTokenService;
 use App\Services\SecurityMailer;
+use App\Services\SessionRevoker;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -33,7 +34,7 @@ class PasswordResetController extends Controller
         return response()->json(['message' => self::GENERIC_MESSAGE]);
     }
 
-    public function reset(Request $request, OneTimeTokenService $tokens): JsonResponse
+    public function reset(Request $request, OneTimeTokenService $tokens, SessionRevoker $revoker): JsonResponse
     {
         $data = $request->validate([
             'email' => ['required', 'string', 'email', 'max:255'],
@@ -41,7 +42,7 @@ class PasswordResetController extends Controller
             'password' => ['required', 'string', 'confirmed', Password::defaults()],
         ]);
 
-        $user = DB::transaction(function () use ($data, $tokens) {
+        $user = DB::transaction(function () use ($data, $tokens, $revoker) {
             $user = $tokens->consume($data['email'], OneTimeTokenService::PASSWORD_RESET, $data['token']);
 
             if ($user === null) {
@@ -51,8 +52,8 @@ class PasswordResetController extends Controller
             $user->password = $data['password'];
             $user->save();
 
-            // Parola degisince hesabin tum acik oturumlari kapanir.
-            $user->tokens()->delete();
+            // Parola degisince hesabin tum acik oturumlari (mobil ve web) kapanir.
+            $revoker->revokeAll($user);
 
             return $user;
         });

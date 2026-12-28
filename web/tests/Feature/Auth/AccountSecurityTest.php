@@ -4,6 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Enums\UserRole;
 use App\Models\User;
+use App\Services\OneTimeTokenService;
 use App\Services\Totp;
 use App\Services\TwoFactorService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -154,5 +155,41 @@ class AccountSecurityTest extends TestCase
         $this->postJson(self::CODES_URL, ['password' => 'password', 'code' => '123456'])
             ->assertStatus(409)
             ->assertJsonPath('code', 'two_factor_disabled');
+    }
+
+    public function test_a_password_reset_closes_every_web_session_and_token(): void
+    {
+        $user = $this->makeUser(UserRole::Customer);
+        $other = $this->makeUser(UserRole::Customer);
+        $user->createToken('telefon');
+
+        foreach ([[$user, 'eski-oturum'], [$other, 'baska-kullanici']] as [$owner, $id]) {
+            DB::table('sessions')->insert(['id' => $id, 'user_id' => $owner->id, 'payload' => '', 'last_activity' => time()]);
+        }
+
+        $this->postJson('/api/v1/auth/password/reset', [
+            'email' => $user->email,
+            'token' => app(OneTimeTokenService::class)->issue($user, OneTimeTokenService::PASSWORD_RESET),
+            'password' => 'Yeni-Parola-2026',
+            'password_confirmation' => 'Yeni-Parola-2026',
+        ])->assertOk();
+
+        $this->assertSame(0, $user->tokens()->count());
+        $this->assertSame(['baska-kullanici'], DB::table('sessions')->pluck('id')->all());
+    }
+
+    public function test_login_does_the_same_amount_of_hashing_for_unknown_accounts(): void
+    {
+        $user = $this->makeUser(UserRole::Customer);
+
+        // Ilk deneme bos hash'i onbellege koyar; sonrasinda iki durumda da tek hash denetimi yapilir, yeni hash uretilmez.
+        $this->postJson('/api/v1/auth/login', ['email' => 'yok@example.com', 'password' => 'yanlis'])->assertStatus(401);
+
+        Hash::partialMock()->shouldReceive('make')->never();
+        Hash::shouldReceive('check')->twice()->andReturnFalse();
+
+        foreach (['yok2@example.com', $user->email] as $email) {
+            $this->postJson('/api/v1/auth/login', ['email' => $email, 'password' => 'yanlis'])->assertStatus(401);
+        }
     }
 }

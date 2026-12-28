@@ -12,8 +12,6 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -33,11 +31,7 @@ class AuthController extends Controller
 
         $user = User::where('email', $data['email'])->first();
 
-        // Kullanici yoksa da hash kontrolu yapilir: yanit suresiyle hesap varligi anlasilmasin.
-        $hash = $user?->password ?? Hash::make(Str::random(32));
-        $passwordOk = Hash::check($data['password'], $hash);
-
-        if ($user === null || ! $passwordOk) {
+        if (! AccountGate::passwordMatches($user, $data['password'])) {
             return $this->fail($request, WebMessages::BAD_CREDENTIALS);
         }
 

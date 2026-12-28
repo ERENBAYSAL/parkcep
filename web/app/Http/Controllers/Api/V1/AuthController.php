@@ -10,8 +10,6 @@ use App\Services\AccountGate;
 use App\Services\TokenIssuer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
@@ -26,11 +24,7 @@ class AuthController extends Controller
 
         $user = User::where('email', $data['email'])->first();
 
-        // Kullanici yoksa da hash kontrolu yapilir: yanit suresiyle hesap varligi anlasilmasin.
-        $hash = $user?->password ?? Hash::make(Str::random(32));
-        $passwordOk = Hash::check($data['password'], $hash);
-
-        if ($user === null || ! $passwordOk) {
+        if (! AccountGate::passwordMatches($user, $data['password'])) {
             return response()->json(['message' => 'E-posta veya parola hatali.'], 401);
         }
 
