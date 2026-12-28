@@ -68,7 +68,7 @@
                                 <th scope="col" class="px-5 py-3 font-medium">Yer</th>
                                 <th scope="col" class="px-5 py-3 font-medium">Ücret</th>
                                 <th scope="col" class="px-5 py-3 font-medium">Durum</th>
-                                <th scope="col" class="px-5 py-3 text-right font-medium">İşlem</th>
+                                <th scope="col" class="cell-actions px-5 py-3 text-right font-medium">İşlem</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
@@ -88,7 +88,7 @@
                                         <span class="badge" :class="statusOf(r).cls" x-text="statusOf(r).label"></span>
                                         <p x-show="r.status === 'cancelled' && r.cancel_reason" x-cloak class="mt-1 max-w-48 truncate text-xs text-slate-500 dark:text-slate-400" :title="r.cancel_reason" x-text="r.cancel_reason"></p>
                                     </td>
-                                    <td class="whitespace-nowrap px-5 py-3 text-right">
+                                    <td class="cell-actions whitespace-nowrap px-5 py-3 text-right">
                                         <button type="button" x-show="r.status === 'active' || r.status === 'upcoming'" x-cloak class="text-sm font-medium text-red-600 hover:text-red-500 dark:text-red-400" @click="openCancel(r)">İptal et</button>
                                     </td>
                                 </tr>

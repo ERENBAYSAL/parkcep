@@ -72,7 +72,7 @@
                         <th scope="col" class="px-5 py-3 font-medium">İade</th>
                         <th scope="col" class="px-5 py-3 font-medium">Kesinti</th>
                         <th scope="col" class="px-5 py-3 font-medium">Durum</th>
-                        <th scope="col" class="px-5 py-3 text-right font-medium">İşlem</th>
+                        <th scope="col" class="cell-actions px-5 py-3 text-right font-medium">İşlem</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
@@ -92,7 +92,7 @@
                                 <span class="badge" :class="refundStatus(r).cls" x-text="refundStatus(r).label"></span>
                                 <p x-show="r.status === 'completed'" x-cloak class="mt-1 text-xs text-slate-500 dark:text-slate-400" x-text="methodLabel(r.completed_method) + ' · ' + refundWhen(r.completed_at)"></p>
                             </td>
-                            <td class="whitespace-nowrap px-5 py-3 text-right">
+                            <td class="cell-actions whitespace-nowrap px-5 py-3 text-right">
                                 <button type="button" x-show="r.status === 'pending'" x-cloak class="link text-sm" @click="openComplete(r)">İadeyi yaptım</button>
                             </td>
                         </tr>

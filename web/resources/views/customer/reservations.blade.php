@@ -29,7 +29,7 @@
                             <th scope="col" class="px-5 py-3 font-medium">Otopark / Yer</th>
                             <th scope="col" class="px-5 py-3 font-medium">Tahmini ücret</th>
                             <th scope="col" class="px-5 py-3 font-medium">Durum</th>
-                            <th scope="col" class="px-5 py-3 text-right font-medium">İşlem</th>
+                            <th scope="col" class="cell-actions px-5 py-3 text-right font-medium">İşlem</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
@@ -44,7 +44,7 @@
                                 <td class="px-5 py-3 text-slate-500 dark:text-slate-400" x-text="(r.parking_lot ? r.parking_lot.name : '') + (r.parking_spot ? ' · ' + r.parking_spot.code : '')"></td>
                                 <td class="whitespace-nowrap px-5 py-3" x-text="r.estimated_fee ? r.estimated_fee.formatted : '—'"></td>
                                 <td class="px-5 py-3"><span class="badge" :class="statusOf(r.status).cls" x-text="statusOf(r.status).label"></span></td>
-                                <td class="whitespace-nowrap px-5 py-3 text-right">
+                                <td class="cell-actions whitespace-nowrap px-5 py-3 text-right">
                                     <button type="button" x-show="r.qr_code" x-cloak class="link mr-3 text-sm" @click="openQr(r)">QR kodu</button>
                                     <button type="button" x-show="canExtend(r)" x-cloak class="link mr-3 text-sm" @click="openExtend(r)">Uzat</button>
                                     <button type="button" x-show="r.can_cancel" x-cloak class="text-sm font-semibold text-rose-600 hover:underline dark:text-rose-400" @click="openCancel(r)">İptal</button>

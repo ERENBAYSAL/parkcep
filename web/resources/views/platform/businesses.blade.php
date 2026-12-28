@@ -27,7 +27,7 @@
                             <th scope="col" class="px-4 py-3 font-medium">Kısa ad</th>
                             <th scope="col" class="px-4 py-3 font-medium">Durum</th>
                             <th scope="col" class="px-4 py-3 font-medium">Oluşturulma</th>
-                            <th scope="col" class="px-4 py-3 text-right font-medium">İşlem</th>
+                            <th scope="col" class="cell-actions px-4 py-3 text-right font-medium">İşlem</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
@@ -47,7 +47,7 @@
                                     <span class="badge" :class="statusOf(b.status).cls" x-text="statusOf(b.status).label"></span>
                                 </td>
                                 <td class="px-4 py-3 text-slate-500 dark:text-slate-400" x-text="fmt(b.created_at)"></td>
-                                <td class="whitespace-nowrap px-4 py-3 text-right">
+                                <td class="cell-actions whitespace-nowrap px-4 py-3 text-right">
                                     <button type="button" class="link mr-3 text-sm" @click="$dispatch('open-business-summary', b)">Ayrıntı</button>
                                     <button type="button" class="link mr-3 text-sm" @click="$dispatch('open-admins', b)">Yöneticiler</button>
                                     <button type="button" class="link text-sm" @click="askToggle(b)" x-text="b.status === 'active' ? 'Devre dışı bırak' : 'Etkinleştir'"></button>

@@ -50,7 +50,7 @@
                             <th scope="col" class="px-5 py-3 font-medium">Kullanıcı</th>
                             <th scope="col" class="px-5 py-3 font-medium">Kayıt</th>
                             <th scope="col" class="px-5 py-3 font-medium">IP</th>
-                            <th scope="col" class="px-5 py-3 text-right font-medium">Ayrıntı</th>
+                            <th scope="col" class="cell-actions px-5 py-3 text-right font-medium">Ayrıntı</th>
                         </tr>
                     </thead>
 
@@ -69,7 +69,7 @@
                                 </td>
                                 <td class="whitespace-nowrap px-5 py-3" x-text="subject(r)"></td>
                                 <td class="whitespace-nowrap px-5 py-3 font-mono text-xs text-slate-500 dark:text-slate-400" x-text="r.ip_address || '—'"></td>
-                                <td class="whitespace-nowrap px-5 py-3 text-right">
+                                <td class="cell-actions whitespace-nowrap px-5 py-3 text-right">
                                     <button type="button" x-show="hasDetails(r)" x-cloak class="link text-sm" @click="toggle(r)" x-text="open === r.id ? 'Gizle' : 'Göster'"></button>
                                 </td>
                             </tr>

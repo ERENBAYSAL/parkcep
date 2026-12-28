@@ -29,7 +29,7 @@
                             <th scope="col" class="px-5 py-3 font-medium">İzinler</th>
                             <th scope="col" class="px-5 py-3 font-medium">Otoparklar</th>
                             <th scope="col" class="px-5 py-3 font-medium">Durum</th>
-                            <th scope="col" class="px-5 py-3 text-right font-medium">İşlem</th>
+                            <th scope="col" class="cell-actions px-5 py-3 text-right font-medium">İşlem</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
@@ -60,7 +60,7 @@
                                     </div>
                                 </td>
                                 <td class="px-5 py-3"><span class="badge" :class="statusOf(s).cls" x-text="statusOf(s).label"></span></td>
-                                <td class="whitespace-nowrap px-5 py-3 text-right">
+                                <td class="cell-actions whitespace-nowrap px-5 py-3 text-right">
                                     <button type="button" class="link mr-3 text-sm" @click="openEdit(s)">Düzenle</button>
                                     <button type="button" x-show="!s.activated" x-cloak class="link mr-3 text-sm" @click="resend(s)">Aktivasyon kodu</button>
                                     <button type="button" x-show="s.activated" x-cloak class="text-sm font-medium" :class="s.is_active ? 'text-red-600 hover:text-red-500 dark:text-red-400' : 'text-indigo-600 hover:text-indigo-500 dark:text-indigo-400'" @click="askToggle(s)" x-text="s.is_active ? 'Devre dışı bırak' : 'Etkinleştir'"></button>

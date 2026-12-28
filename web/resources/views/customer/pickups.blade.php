@@ -26,7 +26,7 @@
                             <th scope="col" class="px-5 py-3 font-medium">Yakınlık</th>
                             <th scope="col" class="px-5 py-3 font-medium">Araç</th>
                             <th scope="col" class="px-5 py-3 font-medium">Geçerlilik</th>
-                            <th scope="col" class="px-5 py-3 text-right font-medium">İşlem</th>
+                            <th scope="col" class="cell-actions px-5 py-3 text-right font-medium">İşlem</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
@@ -37,7 +37,7 @@
                                 <td class="px-5 py-3 text-slate-500 dark:text-slate-400" x-text="p.relation || '—'"></td>
                                 <td class="whitespace-nowrap px-5 py-3"><span x-show="p.vehicle" class="plate" x-text="p.vehicle ? plate(p.vehicle.plate) : ''"></span><span x-show="!p.vehicle">Tüm araçlarım</span></td>
                                 <td class="whitespace-nowrap px-5 py-3 text-slate-500 dark:text-slate-400" x-text="p.valid_until ? when(p.valid_until) + ' tarihine kadar' : 'Süresiz'"></td>
-                                <td class="whitespace-nowrap px-5 py-3 text-right"><button type="button" class="text-sm font-semibold text-rose-600 hover:underline dark:text-rose-400" @click="askRemove(p)">Kaldır</button></td>
+                                <td class="cell-actions whitespace-nowrap px-5 py-3 text-right"><button type="button" class="text-sm font-semibold text-rose-600 hover:underline dark:text-rose-400" @click="askRemove(p)">Kaldır</button></td>
                             </tr>
                         </template>
                         <template x-if="!loading && !error && rows.length === 0">
