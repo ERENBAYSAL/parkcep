@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class SecurityHeadersTest extends TestCase
@@ -37,5 +39,19 @@ class SecurityHeadersTest extends TestCase
         }
 
         $this->assertNotSame($nonces[0], $nonces[1]);
+    }
+
+    public function test_forwarded_headers_are_trusted_only_from_the_configured_proxy(): void
+    {
+        Route::get('/_vekil', fn (Request $request) => [$request->ip(), $request->isSecure()]);
+
+        $headers = ['X-Forwarded-For' => '203.0.113.9', 'X-Forwarded-Proto' => 'https'];
+
+        // Ayar yoksa herkes sahte IP gonderebilecegi icin basliklar yok sayilir.
+        config(['trustedproxy.proxies' => null]);
+        $this->get('/_vekil', $headers)->assertExactJson(['127.0.0.1', false]);
+
+        config(['trustedproxy.proxies' => '10.0.0.5, 127.0.0.1']);
+        $this->get('/_vekil', $headers)->assertExactJson(['203.0.113.9', true]);
     }
 }
